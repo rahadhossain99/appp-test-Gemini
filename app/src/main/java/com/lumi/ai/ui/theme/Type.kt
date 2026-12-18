@@ -7,77 +7,97 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
 /**
- * Multi-script safe typography stack (zero Hind Siliguri).
- * Uses system sans (Noto Sans Bengali fallback on Android) with generous
- * line-height (~1.35x headings, ~1.6x body) so matras, kars, and juktakhors never clip.
+ * Bengali-safe Material 3 Expressive Typography.
+ * - Uses system SansSerif fallback (resolves Noto Sans Bengali on Android; zero Hind Siliguri).
+ * - Uses 1.35x line-height on headings and 1.6x line-height on body text.
+ * - Applies tabular numerals ("tnum") for timestamps and counters.
  */
-val LumiFontFamily: FontFamily = FontFamily.SansSerif
-val LumiMonoFamily: FontFamily = FontFamily.Monospace
+private val LumiSansFamily = FontFamily.SansSerif
+private val LumiMonoFamily = FontFamily.Monospace
+
+private fun TextStyle.tabularNums(): TextStyle =
+    copy(fontFeatureSettings = "tnum")
 
 val LumiTypography = Typography(
     displaySmall = TextStyle(
-        fontFamily = LumiFontFamily,
-        fontWeight = FontWeight.SemiBold,
+        fontFamily = LumiSansFamily,
+        fontWeight = FontWeight.Bold,
         fontSize = 32.sp,
         lineHeight = 43.sp,
-        letterSpacing = (-0.5).sp
-    ),
-    headlineLarge = TextStyle(
-        fontFamily = LumiFontFamily,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 28.sp,
-        lineHeight = 38.sp,
-        letterSpacing = (-0.25).sp
-    ),
+        letterSpacing = (-0.3).sp
+    ).tabularNums(),
     headlineMedium = TextStyle(
-        fontFamily = LumiFontFamily,
+        fontFamily = LumiSansFamily,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 24.sp,
-        lineHeight = 33.sp
-    ),
+        fontSize = 26.sp,
+        lineHeight = 35.sp,
+        letterSpacing = (-0.2).sp
+    ).tabularNums(),
+    headlineSmall = TextStyle(
+        fontFamily = LumiSansFamily,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 22.sp,
+        lineHeight = 30.sp
+    ).tabularNums(),
     titleLarge = TextStyle(
-        fontFamily = LumiFontFamily,
+        fontFamily = LumiSansFamily,
         fontWeight = FontWeight.SemiBold,
         fontSize = 20.sp,
-        lineHeight = 28.sp
-    ),
+        lineHeight = 27.sp
+    ).tabularNums(),
     titleMedium = TextStyle(
-        fontFamily = LumiFontFamily,
+        fontFamily = LumiSansFamily,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 16.sp,
+        lineHeight = 22.sp
+    ).tabularNums(),
+    titleSmall = TextStyle(
+        fontFamily = LumiSansFamily,
         fontWeight = FontWeight.Medium,
-        fontSize = 16.sp,
-        lineHeight = 24.sp,
-        letterSpacing = 0.1.sp
-    ),
-    bodyLarge = TextStyle(
-        fontFamily = LumiFontFamily,
-        fontWeight = FontWeight.Normal,
-        fontSize = 16.sp,
-        lineHeight = 26.sp,
-        letterSpacing = 0.1.sp
-    ),
-    bodyMedium = TextStyle(
-        fontFamily = LumiFontFamily,
-        fontWeight = FontWeight.Normal,
         fontSize = 14.sp,
-        lineHeight = 22.5.sp,
-        letterSpacing = 0.15.sp
-    ),
+        lineHeight = 19.sp
+    ).tabularNums(),
+    bodyLarge = TextStyle(
+        fontFamily = LumiSansFamily,
+        fontWeight = FontWeight.Normal,
+        fontSize = 16.sp,
+        lineHeight = 26.sp
+    ).tabularNums(),
+    bodyMedium = TextStyle(
+        fontFamily = LumiSansFamily,
+        fontWeight = FontWeight.Normal,
+        fontSize = 14.5.sp,
+        lineHeight = 23.sp
+    ).tabularNums(),
+    bodySmall = TextStyle(
+        fontFamily = LumiSansFamily,
+        fontWeight = FontWeight.Normal,
+        fontSize = 12.5.sp,
+        lineHeight = 20.sp
+    ).tabularNums(),
     labelLarge = TextStyle(
-        fontFamily = LumiFontFamily,
-        fontWeight = FontWeight.Medium,
+        fontFamily = LumiSansFamily,
+        fontWeight = FontWeight.SemiBold,
         fontSize = 14.sp,
         lineHeight = 20.sp
-    ),
+    ).tabularNums(),
     labelMedium = TextStyle(
-        fontFamily = LumiFontFamily,
+        fontFamily = LumiSansFamily,
         fontWeight = FontWeight.Medium,
         fontSize = 12.sp,
         lineHeight = 16.sp
-    ),
+    ).tabularNums(),
     labelSmall = TextStyle(
-        fontFamily = LumiFontFamily,
+        fontFamily = LumiSansFamily,
         fontWeight = FontWeight.Medium,
         fontSize = 11.sp,
         lineHeight = 15.sp
-    )
+    ).tabularNums()
+)
+
+val LumiCodeTextStyle = TextStyle(
+    fontFamily = LumiMonoFamily,
+    fontWeight = FontWeight.Normal,
+    fontSize = 13.sp,
+    lineHeight = 20.sp
 )

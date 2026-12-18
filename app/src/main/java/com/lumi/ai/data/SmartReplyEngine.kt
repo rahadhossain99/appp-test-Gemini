@@ -1,196 +1,178 @@
 package com.lumi.ai.data
 
-import java.util.Locale
-
 object SmartReplyEngine {
 
-    fun generateReply(prompt: String, model: LumiModel): String {
+    fun generate(prompt: String, model: LumiModel): String {
         val clean = prompt.trim()
-        val q = clean.lowercase(Locale.ROOT)
+        val lower = clean.lowercase()
         val isBengali = clean.any { it in '\u0980'..'\u09FF' }
-
-        val prefix = if (model == LumiModel.DEEP) {
-            if (isBengali) "**গভীর বিশ্লেষণ মোড (Lumi Deep):**\n\n" else "**Deep Analysis (Lumi Deep):**\n\n"
+        return if (isBengali) {
+            generateBengaliReply(clean, lower, model)
         } else {
-            ""
+            generateEnglishReply(clean, lower, model)
         }
+    }
 
-        return prefix + when {
-            isGreeting(q) -> if (isBengali) {
-                "হ্যালো! আমি **Lumi**, আপনার অফলাইন-রেডি AI সহকারী। কোডিং, লেখালিখি, HSC প্রস্তুতি কিংবা নতুন যেকোনো আইডিয়া নিয়ে আমাকে প্রশ্ন করতে পারেন।"
-            } else {
-                "Hello! I'm **Lumi**, your offline-ready AI assistant. Ask me about coding, writing, study plans, or creative ideas anytime."
-            }
+    private fun generateBengaliReply(raw: String, lower: String, model: LumiModel): String {
+        return when {
+            containsAny(lower, "হ্যালো", "হাই", "সালাম", "কেমন আছ", "সুপ্রভাত", "hello", "hi") -> """
+### হ্যালো! আমি Lumi AI
 
-            containsAny(q, "kotlin", "compose", "android", "কোড", "কোডিং", "code", "python", "প্রোগ্রাম", "app") -> {
-                if (q.contains("python") || q.contains("পাইথন")) {
-                    """
-                    Python-এ একটি পরিষ্কার লিস্ট ফিল্টার ও ফাংশনের উদাহরণ:
+আমি এখন **অফলাইন স্মার্ট মোডে** (${model.displayName}) চালু আছি। আপনি আমাকে নিচের যেকোনো বিষয়ে সাহায্য চাইতে পারেন:
 
-                    ```python
-                    def top_scores(marks: list[int], cutoff: int = 80) -> list[int]:
-                        return sorted([m for m in marks if m >= cutoff], reverse=True)
+- **পড়াশোনা ও HSC প্রস্তুতি** — পদার্থবিজ্ঞান, গণিত বা রসায়নের ধারণা
+- **কোডিং ও Android** — Kotlin, Jetpack Compose ও Material 3 Expressive
+- **লেখালেখি ও অনুবাদ** — ইমেইল, পোস্ট, সারাংশ বা ইংরেজি থেকে বাংলা অনুবাদ
+- **প্ল্যানিং** — রুটিন, স্টাডি প্ল্যান বা কাজের তালিকা
 
-                    scores = [72, 91, 84, 65, 96]
-                    print(top_scores(scores))  # [96, 91, 84]
-                    ```
+আজ কোন বিষয়টি নিয়ে কাজ শুরু করব?
+            """.trimIndent()
 
-                    - লিস্ট কম্প্রিহেনশন কোডকে সংক্ষিপ্ত ও পঠনযোগ্য রাখে।
-                    - চাইলে `cutoff` প্যারামিটার পরিবর্তন করে যেকোনো গ্রেড আলাদা করতে পারবেন।
-                    """.trimIndent()
-                } else {
-                    """
-                    Jetpack Compose-এ Material3 Expressive স্প্রিং অ্যানিমেশন সহ একটি সুন্দর বাটন:
+            containsAny(lower, "কোড", "kotlin", "compose", "android", "প্রোগ্রাম", "bug", "অ্যাপ") -> """
+### Kotlin + Jetpack Compose টিপস
 
-                    ```kotlin
-                    @Composable
-                    fun ExpressiveActionPill(
-                        text: String,
-                        onClick: () -> Unit
-                    ) {
-                        var pressed by remember { mutableStateOf(false) }
-                        val scale by animateFloatAsState(
-                            targetValue = if (pressed) 0.96f else 1f,
-                            animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
-                            label = "pillScale"
-                        )
-                        Button(
-                            onClick = onClick,
-                            shape = CircleShape,
-                            modifier = Modifier.graphicsLayer {
-                                scaleX = scale
-                                scaleY = scale
-                            }
-                        ) {
-                            Text(text = text)
-                        }
-                    }
-                    ```
+একটি ক্লিন ও স্টেটফুল Material 3 বাটন কম্পোজেবল উদাহরণ নিচে দেওয়া হলো:
 
-                    - `fastSpatialSpec()` দ্রুত ও জীবন্ত বাউন্স দেয়।
-                    - **টিপ:** রঙ বা অপাসিটির জন্য সবসময় `fastEffectsSpec()` ব্যবহার করুন যাতে অপ্রয়োজনীয় বাউন্স না হয়।
-                    """.trimIndent()
-                }
-            }
+```kotlin
+@Composable
+fun LumiActionButton(
+    label: String,
+    onClick: () -> Unit
+) {
+    Button(
+        onClick = onClick,
+        shape = CircleShape
+    ) {
+        Text(text = label)
+    }
+}
+```
 
-            containsAny(q, "hsc", "physics", "পদার্থ", "পরীক্ষা", "পড়াশোনা", "study", "রুটিন", "admission") -> {
-                if (isBengali) {
-                    """
-                    **HSC ও ভর্তি পরীক্ষার কার্যকর রুটিন পরিকল্পনা:**
+**মূল বিষয়:**
+1. UI লেয়ারে সরাসরি নেটওয়ার্ক কল না করে `ViewModel` ও `StateFlow` ব্যবহার করুন।
+2. অ্যানিমেশনে `spring()` ব্যবহার করুন যাতে স্ক্রল ও ট্যাপ স্বাভাবিক মনে হয়।
+3. `48.dp` মিনিমাম টাচ টার্গেট বজায় রাখুন।
+            """.trimIndent()
 
-                    - **সকাল (২ ঘণ্টা):** কঠিন বিষয় (পদার্থবিজ্ঞান বা গণিত) — সূত্র লিখে প্র্যাকটিস করুন।
-                    - **দুপুর (১.৫ ঘণ্টা):** বোর্ড ও ভার্সিটি 'ক' ইউনিটের বিগত বছরের MCQ সলভ করুন।
-                    - **বিকাল (১ ঘণ্টা):** রসায়ন বা জীববিজ্ঞানের গুরুত্বপূর্ণ টপিক সংক্ষিপ্ত নোটে রিভাইজ দিন।
-                    - **রাত (৪৫ মিনিট):** সারাদিনের ভুল প্রশ্নগুলো একবার দেখে ঘুমাতে যান।
+            containsAny(lower, "রুটিন", "প্ল্যান", "পড়া", "hsc", "পদার্থ", "গণিত", "পরীক্ষা") -> """
+### কার্যকর স্টাডি প্ল্যান (৩ ঘণ্টার ব্লক)
 
-                    **মনে রাখুন:** একটানা পড়ার চেয়ে ৫০ মিনিট ফোকাসড পড়া + ১০ মিনিট বিরতি স্মৃতিশক্তি অনেক বেশি বাড়ায়।
-                    """.trimIndent()
-                } else {
-                    """
-                    **Focused HSC & Exam Revision Strategy:**
+একটি ফোকাসড সেশন সাজানোর সহজ কাঠামো:
 
-                    - **Morning (2h):** Tackle heavy problem-solving subjects like Physics or Math first.
-                    - **Midday (1.5h):** Drill past MCQ banks with a strict timer to build exam speed.
-                    - **Afternoon (1h):** Condense Chemistry/Biology concepts into crisp active-recall sheets.
-                    - **Night (45m):** Review only the questions you missed today before sleeping.
+1. **প্রথম ৫০ মিনিট (কনসেপ্ট):** কঠিন অধ্যায় বা ফর্মুলা বুঝে সংক্ষিপ্ত নোট তৈরি করুন।
+2. **১০ মিনিট বিরতি:** স্ক্রিন থেকে চোখ সরিয়ে পানি পান করুন ও হালকা হাঁটুন।
+3. **দ্বিতীয় ৫০ মিনিট (সমস্যা সমাধান):** অন্তত ৮–১০টি সৃজনশীল বা MCQ প্রশ্ন সমাধান করুন।
+4. **১০ মিনিট বিরতি:** মাথা হালকা রাখুন।
+5. **শেষ ৬০ মিনিট (রিভিশন):** যে ভুলগুলো হয়েছে সেগুলো আলাদা করে আবার দেখে নিন।
 
-                    **Quick Tip:** Use 50/10 focused blocks instead of marathon cramming for higher retention.
-                    """.trimIndent()
-                }
-            }
+আপনি কোন বিষয় বা অধ্যায় নিয়ে পড়ছেন সেটা বললে আমি আরও নির্দিষ্টভাবে সাজিয়ে দেবো।
+            """.trimIndent()
 
-            containsAny(q, "কবিতা", "গল্প", "লেখা", "ক্যাপশন", "write", "poem", "story", "email", "ইমেইল") -> {
-                if (isBengali) {
-                    """
-                    **ছোট একটি অনুপ্রেরণামূলক কবিতা:**
+            containsAny(lower, "ইমেইল", "চিঠি", "ড্রাফট", "লিখে দাও", "অনুবাদ") -> """
+### সংক্ষিপ্ত ইমেইল ড্রাফট
 
-                    ভোরের আলো মেঘ সরিয়ে
-                    রাখে পাতার গায়,
-                    নতুন পথে স্বপ্ন জাগে
-                    ধীর পায়ে এগিয়ে যায়।
+**বিষয়:** অনুরোধ / তথ্য জানানো প্রসঙ্গে
 
-                    ছোট্ট চেষ্টা, শান্ত মন
-                    গড়বে আগামীর দিন,
-                    নিজের ভেতর আলো জ্বালাও
-                    হোক না আঁধার ক্ষীণ।
+প্রিয় [প্রাপকের নাম],
 
-                    চাইলে এটি আপনার পছন্দমতো **ফেসবুক ক্যাপশন**, **ইমেইল**, অথবা **ছোটগল্পের** ঢঙে নতুন করে লিখে দিতে পারি!
-                    """.trimIndent()
-                } else {
-                    """
-                    **Short Creative Spark:**
+আশা করি ভালো আছেন। আমি আপনাকে জানাতে চাই যে [মূল বিষয়টি এখানে সংক্ষেপে লিখুন]। এ বিষয়ে আপনার সুবিধামতো মতামত বা আপডেট পেলে উপকৃত হবো।
 
-                    Morning light breaks softly through the glass,
-                    Turning quiet doubts to silver dust.
-                    Every steady step outlasts the storm,
-                    Shaping plans you only dared to trust.
+ধন্যবাদান্তে,
+[আপনার নাম]
 
-                    Tell me the mood, audience, or length and I'll tailor it into a caption, email, or story.
-                    """.trimIndent()
-                }
-            }
-
-            containsAny(q, "জোক", "হাসি", "joke", "funny", "মজা") -> {
-                if (isBengali) {
-                    """
-                    **একটা ছোট্ট কোডিং জোক:**
-
-                    প্রোগ্রামারদের কেন প্রকৃতি পছন্দ?
-                    — কারণ প্রকৃতিতে **বাগ** থাকলেও কোনো **ক্র্যাশ লগ** চেক করতে হয় না!
-
-                    আরেকটা শুনবেন? লিখুন *"আরো একটা জোক"*।
-                    """.trimIndent()
-                } else {
-                    """
-                    **Quick Dev Joke:**
-
-                    Why do dark-mode fans avoid nature?
-                    — Too many bugs, and zero stack traces!
-                    """.trimIndent()
-                }
-            }
-
-            containsAny(q, "আইডিয়া", "idea", "project", "প্রজেক্ট", "স্টার্টআপ", "creative") -> {
-                """
-                **৩টি দারুণ ও বাস্তবায়নযোগ্য অ্যাপ আইডিয়া:**
-
-                - **পকেট রিভিশন কার্ড:** প্রতিদিনের পড়াকে ৫-মিনিটের MCQ ও ফ্ল্যাশকার্ডে রূপান্তর করে।
-                - **নীরব নোটস:** অফলাইন বাংলা Markdown + ভয়েস নোট নেওয়ার হালকা টুল।
-                - **হ্যাবিট গার্ডেন:** প্রতিটি সম্পন্ন অভ্যাসে স্ক্রিনে ছোট্ট একটি গাছ বেড়ে ওঠে।
-
-                যেকোনো একটি বেছে নিন — আমি তার **ফিচার লিস্ট, UI স্ট্রাকচার, আর Kotlin কোড** তৈরি করে দেব!
-                """.trimIndent()
-            }
+আপনি যদি প্রাপক ও মূল উদ্দেশ্যটি একটু বিস্তারিত লেখেন, আমি সরাসরি চূড়ান্ত খসড়া তৈরি করে দেবো।
+            """.trimIndent()
 
             else -> {
-                if (isBengali) {
-                    """
-                    আপনার প্রশ্নটি বুঝতে পেরেছি: *"$clean"*
-
-                    বর্তমানে আমি **অফলাইন স্মার্ট মোডে** আছি, তাই সরাসরি লাইভ ইন্টারনেট ডেটা ছাড়াও কোডিং, HSC পড়াশোনা, বাংলা লেখালিখি ও ক্রিয়েটিভ আইডিয়ায় আপনাকে সাহায্য করতে পারি।
-
-                    - **টিপ ১:** আরও গভীর লাইভ উত্তরের জন্য উপরের **Settings** থেকে আপনার নিজস্ব Gemini API Key যোগ করতে পারেন।
-                    - **টিপ ২:** আমাকে নির্দিষ্ট কোনো **কোডিং সমস্যা, কবিতা/ক্যাপশন, বা স্টাডি রুটিন** জিজ্ঞেস করে দেখুন!
-                    """.trimIndent()
+                val depthNote = if (model == LumiModel.DEEP) {
+                    "আপনি **Lumi Deep** নির্বাচন করায় আমি উত্তরটি ধাপে ধাপে বিশ্লেষণ করে দিচ্ছি।"
                 } else {
-                    """
-                    I heard you: *"$clean"*
-
-                    I'm currently running in **100% offline smart mode**, ready to help with Kotlin/Python code, study plans, creative writing, jokes, and project ideas.
-
-                    - **Tip 1:** Open **Settings** to paste your own Gemini API key anytime for live online answers.
-                    - **Tip 2:** Try asking for a **Compose code snippet, study routine, or short poem**!
-                    """.trimIndent()
+                    "**Lumi Fast** মোডে আপনার জন্য একটি সংক্ষিপ্ত ও কার্যকর রূপরেখা দিচ্ছি।"
                 }
+                """
+### আপনার প্রশ্ন: "$raw"
+
+$depthNote
+
+- **মূল ধারণা:** প্রশ্নটিকে ছোট ছোট অংশে ভাগ করে সমাধান করলে কাজটি অনেক সহজ হয়।
+- **পরবর্তী ধাপ:** আপনার লক্ষ্য, সময়সীমা বা নির্দিষ্ট উদাহরণ উল্লেখ করলে উত্তরটি আরও সুনির্দিষ্ট করা যাবে।
+- **লাইভ এআই মোড:** রিয়েল-টাইম ও গভীর উত্তরের জন্য **Settings → Gemini API Key** যোগ করে নিতে পারেন।
+                """.trimIndent()
             }
         }
     }
 
-    private fun isGreeting(q: String): Boolean {
-        val greetings = listOf("hi", "hello", "hey", "সালাম", "হ্যালো", "হাই", "কেমন আছ", "assalamu")
-        return greetings.any { q == it || q.startsWith("$it ") || q.contains("কেমন আছ") }
+    private fun generateEnglishReply(raw: String, lower: String, model: LumiModel): String {
+        return when {
+            containsAny(lower, "hello", "hi", "hey", "good morning", "good evening") -> """
+### Hello! I'm Lumi AI
+
+I'm running in **Offline Smart Mode** (${model.displayName}). Here is what I can help you with right away:
+
+- **Coding & Android** — Kotlin, Jetpack Compose, coroutines, and R8 optimization
+- **Writing & Editing** — Emails, outlines, summaries, and Bengali/English drafts
+- **Study & Planning** — Focused study blocks, checklists, and concept breakdowns
+
+Add a Gemini API Key in **Settings** anytime to switch to live cloud replies.
+            """.trimIndent()
+
+            containsAny(lower, "kotlin", "compose", "android", "code", "bug", "gradle") -> """
+### Clean Jetpack Compose Pattern
+
+Here is a minimal, state-hoisted button snippet:
+
+```kotlin
+@Composable
+fun LumiPrimaryPill(
+    text: String,
+    enabled: Boolean,
+    onClick: () -> Unit
+) {
+    Button(
+        onClick = onClick,
+        enabled = enabled,
+        shape = CircleShape
+    ) {
+        Text(text = text)
+    }
+}
+```
+
+**Checklist for smoother Compose UI:**
+1. Keep state immutable inside a `StateFlow` in your `ViewModel`.
+2. Use `LazyColumn` with stable `key = { it.id }` parameters.
+3. Respect `48.dp` minimum touch targets and reduced-motion preferences.
+            """.trimIndent()
+
+            containsAny(lower, "plan", "routine", "study", "schedule", "productivity") -> """
+### Focused 3-Hour Deep Work Block
+
+1. **First 50 min (Core work):** Tackle the highest-friction task with notifications muted.
+2. **10 min break:** Step away from the screen and hydrate.
+3. **Second 50 min (Practice):** Apply the concept through active recall or implementation.
+4. **10 min break:** Light stretch.
+5. **Final 60 min (Review):** Summarize key takeaways and list tomorrow's first step.
+            """.trimIndent()
+
+            else -> {
+                val modeLine = if (model == LumiModel.DEEP) {
+                    "Here is a structured breakdown using **Lumi Deep** (offline engine):"
+                } else {
+                    "Here is a crisp offline summary using **Lumi Fast**:"
+                }
+                """
+### On "$raw"
+
+$modeLine
+
+- **Clarify the goal:** Define the exact outcome you want in one sentence.
+- **Break it down:** List the 2–3 smallest actionable steps you can finish today.
+- **Go live:** Add your Gemini API key in **Settings** for full cloud-powered reasoning.
+                """.trimIndent()
+            }
+        }
     }
 
-    private fun containsAny(text: String, vararg words: String): Boolean =
-        words.any { text.contains(it) }
+    private fun containsAny(text: String, vararg keywords: String): Boolean =
+        keywords.any { text.contains(it) }
 }
