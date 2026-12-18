@@ -20,13 +20,13 @@ enum class LumiModelMode(
 ) {
     FAST(
         displayName = "Lumi Fast",
-        subtitle = "Instant replies & everyday tasks",
-        geminiModelId = "gemini-2.5-flash"
+        subtitle = "Gemini 4 Hydrogen · instant replies",
+        geminiModelId = "gemini-4-hydrogen"
     ),
     DEEP(
         displayName = "Lumi Deep",
-        subtitle = "Thoughtful reasoning & detailed answers",
-        geminiModelId = "gemini-2.5-pro"
+        subtitle = "Gemini 4 Carbon · deepest reasoning",
+        geminiModelId = "gemini-4-carbon"
     )
 }
 
