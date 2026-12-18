@@ -178,6 +178,7 @@ private fun CodeFenceCard(
     showCursor: Boolean,
     cursorAlpha: Float
 ) {
+    @Suppress("DEPRECATION")
     val clipboard = LocalClipboardManager.current
     var copied by remember { mutableStateOf(false) }
 

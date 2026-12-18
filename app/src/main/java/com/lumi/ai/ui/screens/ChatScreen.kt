@@ -296,7 +296,7 @@ fun ChatScreen(viewModel: ChatViewModel) {
                         }
 
                         // Jump-to-Bottom FAB
-                        this@Column.AnimatedVisibility(
+                        androidx.compose.animation.AnimatedVisibility(
                             visible = showJumpToBottom && state.messages.isNotEmpty(),
                             enter = fadeIn() + scaleIn(),
                             exit = fadeOut() + scaleOut(),
@@ -691,6 +691,7 @@ private fun ChatMessageItem(
             }
         }
     } else {
+        @Suppress("DEPRECATION")
         val clipboard = LocalClipboardManager.current
         var copied by remember { mutableStateOf(false) }
         LaunchedEffect(copied) {

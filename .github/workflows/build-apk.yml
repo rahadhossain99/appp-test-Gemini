@@ -29,8 +29,9 @@ jobs:
       - name: Ensure android-37 alias exists for AGP
         run: |
           if [ -d "$ANDROID_SDK_ROOT/platforms/android-37.0" ] && [ ! -e "$ANDROID_SDK_ROOT/platforms/android-37" ]; then
-            ln -s "$ANDROID_SDK_ROOT/platforms/android-37.0" "$ANDROID_SDK_ROOT/platforms/android-37"
+            ln -sfn "$ANDROID_SDK_ROOT/platforms/android-37.0" "$ANDROID_SDK_ROOT/platforms/android-37"
           fi
+          ls -la "$ANDROID_SDK_ROOT/platforms/"
 
       - name: Set up Gradle 9.6.0
         uses: gradle/actions/setup-gradle@v4
@@ -71,7 +72,15 @@ jobs:
           fi
 
       - name: Build Universal Release APK (R8 Minified)
-        run: gradle assembleRelease --stacktrace --no-daemon
+        shell: bash
+        run: |
+          set -o pipefail
+          if ! gradle assembleRelease --no-daemon --stacktrace 2>&1 | tee /tmp/build.log; then
+            echo "========== TOP BUILD ERRORS =========="
+            grep -n -C 4 -E "FAILURE:|What went wrong:|Execution failed for task|> Task .* FAILED|^e: " /tmp/build.log | head -n 120 || true
+            echo "======================================"
+            exit 1
+          fi
 
       - name: Verify APK Signature (V1/V2/V3)
         run: |
@@ -81,7 +90,12 @@ jobs:
             ls -la app/build/outputs/apk/release/ || true
             exit 1
           fi
-          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$APK_PATH"
+          APKSIGNER="$(find "$ANDROID_SDK_ROOT/build-tools" -name apksigner | sort -V | tail -n 1)"
+          if [ -z "$APKSIGNER" ]; then
+            echo "ERROR: apksigner not found under $ANDROID_SDK_ROOT/build-tools"
+            exit 1
+          fi
+          "$APKSIGNER" verify --verbose "$APK_PATH"
           ls -lh "$APK_PATH"
 
       - name: Upload LumiAI-release-apk Artifact
