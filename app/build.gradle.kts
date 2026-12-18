@@ -7,7 +7,11 @@ plugins {
 
 android {
     namespace = "com.lumi.ai"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
         applicationId = "com.lumi.ai"
