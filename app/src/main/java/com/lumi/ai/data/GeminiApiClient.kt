@@ -41,7 +41,7 @@ object GeminiApiClient {
             connection = (url.openConnection() as HttpURLConnection).apply {
                 requestMethod = "POST"
                 connectTimeout = 15_000
-                readTimeout = if (modelMode == LumiModelMode.FAST) 90_000 else 300_000
+                readTimeout = if (modelMode == LumiModelMode.FAST) 60_000 else 180_000
                 doOutput = true
                 setRequestProperty("Content-Type", "application/json; charset=UTF-8")
                 setRequestProperty("x-goog-api-key", trimmedKey)
@@ -88,15 +88,15 @@ object GeminiApiClient {
                 )
                 put(
                     "generationConfig",
-                    JSONObject()
-                                                .put("maxOutputTokens", if (modelMode == LumiModelMode.FAST) 8192 else 32768)
-                        .put(
-                            "thinkingConfig",
-                            JSONObject().put(
-                                "thinkingLevel",
-                                if (modelMode == LumiModelMode.FAST) "LOW" else "HIGH"
+                    JSONObject().apply {
+                        put("maxOutputTokens", if (modelMode == LumiModelMode.FAST) 4096 else 16384)
+                        if (modelMode == LumiModelMode.DEEP) {
+                            put(
+                                "thinkingConfig",
+                                JSONObject().put("thinkingLevel", "MEDIUM")
                             )
-                        )
+                        }
+                    }
                 )
             }
 
