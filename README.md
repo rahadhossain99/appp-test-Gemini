@@ -1,14 +1,14 @@
 # appp-test-Gemini
 
-> **Zip2Git** অ্যান্ড্রয়েড অ্যাপের মাধ্যমে `LumiAI-M3E-Android-Project-v2.1-fixed.zip` থেকে স্বয়ংক্রিয়ভাবে আপলোড করা হয়েছে।
+> **Zip2Git** অ্যান্ড্রয়েড অ্যাপের মাধ্যমে `LumiAI-M3E-Android-Project-v2.2-fixed.zip` থেকে স্বয়ংক্রিয়ভাবে আপলোড করা হয়েছে।
 
 ## প্রজেক্ট সারসংক্ষেপ
-- **মোট ফাইল:** 31টি (162.3 KB)
+- **মোট ফাইল:** 31টি (162.7 KB)
 - **ব্রাঞ্চ:** `main`
 - **jsDelivr CDN লিংক:** `https://cdn.jsdelivr.net/gh/rahadhossain99/appp-test-Gemini@main/`
 
 ## ফাইল তালিকা
-- `.github/workflows/build-apk.yml` (3.1 KB)
+- `.github/workflows/build-apk.yml` (3.4 KB)
 - `gradle/wrapper/gradle-wrapper.properties` (252 B)
 - `app/src/main/java/com/lumi/ai/data/Models.kt` (2.3 KB)
 - `app/src/main/java/com/lumi/ai/data/ChatHistoryStore.kt` (4.0 KB)
