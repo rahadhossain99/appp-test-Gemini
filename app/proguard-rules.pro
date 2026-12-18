@@ -1,28 +1,26 @@
-# Preserve source file names and line numbers for readable stack traces
--keepattributes SourceFile,LineNumberTable
--renamesourcefileattribute SourceFile
-
-# Keep Lumi AI data models and serialization helpers
+# Keep Lumi AI data models & serialization helpers
 -keep class com.lumi.ai.data.** { *; }
 -keepclassmembers class com.lumi.ai.data.** { *; }
 
-# Keep enums cleanly for JSON and state mapping
+# Keep enums used in persistence and UI state
 -keepclassmembers enum * {
     public static **[] values();
     public static ** valueOf(java.lang.String);
 }
 
-# Keep AndroidViewModel subclasses and constructors
+# Keep AndroidViewModel constructors
 -keep class * extends androidx.lifecycle.AndroidViewModel {
     public <init>(android.app.Application);
+}
+-keep class * extends androidx.lifecycle.ViewModel {
+    public <init>(...);
 }
 
 # Keep org.json classes used by ChatHistoryStore and GeminiApiClient
 -keep class org.json.** { *; }
 -dontwarn org.json.**
 
-# Strip verbose debug logs in release builds
--assumenosideeffects class android.util.Log {
-    public static int v(...);
-    public static int d(...);
-}
+# Preserve readable stack traces
+-keepattributes SourceFile,LineNumberTable
+-renamesourcefileattribute SourceFile
+-keepattributes Signature,InnerClasses,EnclosingMethod

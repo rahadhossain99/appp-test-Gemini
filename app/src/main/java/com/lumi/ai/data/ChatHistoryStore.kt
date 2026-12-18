@@ -5,103 +5,99 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 
-class ChatHistoryStore(context: Context) {
+class ChatHistoryStore(private val context: Context) {
 
-    private val storageFile = File(context.filesDir, FILE_NAME)
-    private val tempFile = File(context.filesDir, "$FILE_NAME.tmp")
-    private val lock = Any()
+    private val fileName = "lumi_sessions_v2.json"
 
-    fun loadSessions(): List<ChatSession> = synchronized(lock) {
-        if (!storageFile.exists()) return emptyList()
+    private fun storeFile(): File = File(context.filesDir, fileName)
+
+    fun loadSessions(): List<ChatSession> {
+        val file = storeFile()
+        if (!file.exists()) return emptyList()
+
         return try {
-            val raw = storageFile.readText(Charsets.UTF_8)
+            val raw = file.readText(Charsets.UTF_8)
             if (raw.isBlank()) return emptyList()
-            val array = JSONArray(raw)
-            buildList(array.length()) {
-                for (i in 0 until array.length()) {
-                    val obj = array.optJSONObject(i) ?: continue
-                    add(parseSession(obj))
+            val root = JSONArray(raw)
+            val result = ArrayList<ChatSession>(root.length())
+            for (i in 0 until root.length()) {
+                val obj = root.optJSONObject(i) ?: continue
+                val messagesJson = obj.optJSONArray("messages") ?: JSONArray()
+                val messages = ArrayList<ChatMessage>(messagesJson.length())
+                for (j in 0 until messagesJson.length()) {
+                    val m = messagesJson.optJSONObject(j) ?: continue
+                    val role = runCatching {
+                        MessageRole.valueOf(m.optString("role", MessageRole.USER.name))
+                    }.getOrDefault(MessageRole.USER)
+                    val feedback = runCatching {
+                        MessageFeedback.valueOf(m.optString("feedback", MessageFeedback.NONE.name))
+                    }.getOrDefault(MessageFeedback.NONE)
+                    messages.add(
+                        ChatMessage(
+                            id = m.optString("id"),
+                            role = role,
+                            content = m.optString("content"),
+                            timestampMillis = m.optLong("timestampMillis", System.currentTimeMillis()),
+                            isStreaming = false,
+                            isError = m.optBoolean("isError", false),
+                            feedback = feedback,
+                            modelLabel = m.optString("modelLabel", "")
+                        )
+                    )
                 }
-            }.sortedByDescending { it.updatedAt }
-        } catch (_: Exception) {
+                result.add(
+                    ChatSession(
+                        id = obj.optString("id"),
+                        title = obj.optString("title", "New Chat"),
+                        createdAtMillis = obj.optLong("createdAtMillis", System.currentTimeMillis()),
+                        updatedAtMillis = obj.optLong("updatedAtMillis", System.currentTimeMillis()),
+                        messages = messages
+                    )
+                )
+            }
+            result.sortedByDescending { it.updatedAtMillis }
+        } catch (_: Throwable) {
             emptyList()
         }
     }
 
-    fun saveSessions(sessions: List<ChatSession>) = synchronized(lock) {
+    fun saveSessions(sessions: List<ChatSession>) {
+        val array = JSONArray()
+        for (session in sessions) {
+            val obj = JSONObject()
+            obj.put("id", session.id)
+            obj.put("title", session.title)
+            obj.put("createdAtMillis", session.createdAtMillis)
+            obj.put("updatedAtMillis", session.updatedAtMillis)
+            val messagesJson = JSONArray()
+            for (msg in session.messages) {
+                val m = JSONObject()
+                m.put("id", msg.id)
+                m.put("role", msg.role.name)
+                m.put("content", msg.content)
+                m.put("timestampMillis", msg.timestampMillis)
+                m.put("isError", msg.isError)
+                m.put("feedback", msg.feedback.name)
+                m.put("modelLabel", msg.modelLabel)
+                messagesJson.put(m)
+            }
+            obj.put("messages", messagesJson)
+            array.put(obj)
+        }
+
+        val target = storeFile()
+        val temp = File(context.filesDir, "$fileName.tmp")
         try {
-            val array = JSONArray()
-            sessions.sortedByDescending { it.updatedAt }.forEach { session ->
-                array.put(serializeSession(session))
+            temp.writeText(array.toString(), Charsets.UTF_8)
+            if (target.exists()) {
+                target.delete()
             }
-            val payload = array.toString()
-            tempFile.writeText(payload, Charsets.UTF_8)
-            if (!tempFile.renameTo(storageFile)) {
-                storageFile.writeText(payload, Charsets.UTF_8)
-                tempFile.delete()
+            if (!temp.renameTo(target)) {
+                target.writeText(array.toString(), Charsets.UTF_8)
+                temp.delete()
             }
-        } catch (_: Exception) {
-            // Preserve previous intact file if write fails
+        } catch (_: Throwable) {
+            temp.delete()
         }
-    }
-
-    fun clearAll() = synchronized(lock) {
-        if (tempFile.exists()) tempFile.delete()
-        if (storageFile.exists()) storageFile.delete()
-    }
-
-    private fun serializeSession(session: ChatSession): JSONObject = JSONObject().apply {
-        put("id", session.id)
-        put("title", session.title)
-        put("updatedAt", session.updatedAt)
-        val msgs = JSONArray()
-        session.messages.forEach { msg ->
-            msgs.put(JSONObject().apply {
-                put("id", msg.id)
-                put("role", msg.role.name)
-                put("content", msg.content)
-                put("timestamp", msg.timestamp)
-                put("model", msg.model.name)
-                put("feedback", msg.feedback.name)
-                put("isError", msg.isError)
-                put("isOfflineReply", msg.isOfflineReply)
-            })
-        }
-        put("messages", msgs)
-    }
-
-    private fun parseSession(obj: JSONObject): ChatSession {
-        val msgsArray = obj.optJSONArray("messages") ?: JSONArray()
-        val messages = buildList(msgsArray.length()) {
-            for (i in 0 until msgsArray.length()) {
-                val m = msgsArray.optJSONObject(i) ?: continue
-                add(
-                    ChatMessage(
-                        id = m.optString("id"),
-                        role = runCatching { MessageRole.valueOf(m.optString("role")) }
-                            .getOrDefault(MessageRole.ASSISTANT),
-                        content = m.optString("content"),
-                        timestamp = m.optLong("timestamp", System.currentTimeMillis()),
-                        model = runCatching { LumiModel.valueOf(m.optString("model")) }
-                            .getOrDefault(LumiModel.FAST),
-                        feedback = runCatching { FeedbackState.valueOf(m.optString("feedback")) }
-                            .getOrDefault(FeedbackState.NONE),
-                        isStreaming = false,
-                        isError = m.optBoolean("isError", false),
-                        isOfflineReply = m.optBoolean("isOfflineReply", false)
-                    )
-                )
-            }
-        }
-        return ChatSession(
-            id = obj.optString("id"),
-            title = obj.optString("title", "নতুন কথোপকথন"),
-            updatedAt = obj.optLong("updatedAt", System.currentTimeMillis()),
-            messages = messages
-        )
-    }
-
-    companion object {
-        private const val FILE_NAME = "lumi_sessions_v2.json"
     }
 }

@@ -13,30 +13,30 @@ android {
         applicationId = "com.lumi.ai"
         minSdk = 26
         targetSdk = 36
-        versionCode = 3
-        versionName = "2.1.0"
+        versionCode = 4
+        versionName = "3.0.0"
 
         vectorDrawables {
             useSupportLibrary = true
         }
     }
 
-    val keystorePath = System.getenv("KEYSTORE_PATH")
-    val keystorePassword = System.getenv("KEYSTORE_PASSWORD")
-    val keyAliasValue = System.getenv("KEY_ALIAS")
-    val keyPasswordValue = System.getenv("KEY_PASSWORD")
-
     signingConfigs {
-        if (!keystorePath.isNullOrBlank() &&
-            !keystorePassword.isNullOrBlank() &&
-            !keyAliasValue.isNullOrBlank() &&
-            !keyPasswordValue.isNullOrBlank()
-        ) {
-            create("release") {
+        create("release") {
+            val keystorePath = System.getenv("KEYSTORE_PATH")
+                ?: project.findProperty("KEYSTORE_PATH") as String?
+            val storePasswordValue = System.getenv("KEYSTORE_PASSWORD")
+                ?: project.findProperty("KEYSTORE_PASSWORD") as String?
+            val keyAliasValue = System.getenv("KEY_ALIAS")
+                ?: project.findProperty("KEY_ALIAS") as String?
+            val keyPasswordValue = System.getenv("KEY_PASSWORD")
+                ?: project.findProperty("KEY_PASSWORD") as String?
+
+            if (!keystorePath.isNullOrBlank() && file(keystorePath).exists()) {
                 storeFile = file(keystorePath)
-                storePassword = keystorePassword
-                keyAlias = keyAliasValue
-                keyPassword = keyPasswordValue
+                storePassword = storePasswordValue ?: ""
+                keyAlias = keyAliasValue ?: ""
+                keyPassword = keyPasswordValue ?: ""
                 enableV1Signing = true
                 enableV2Signing = true
                 enableV3Signing = true
@@ -52,14 +52,19 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            signingConfigs.findByName("release")?.let {
-                signingConfig = it
+            val releaseSigning = signingConfigs.getByName("release")
+            if (releaseSigning.storeFile != null) {
+                signingConfig = releaseSigning
             }
         }
         debug {
             isMinifyEnabled = false
-            applicationIdSuffix = ".debug"
-            versionNameSuffix = "-debug"
+        }
+    }
+
+    splits {
+        abi {
+            isEnable = false
         }
     }
 
@@ -75,12 +80,7 @@ android {
 
     packaging {
         resources {
-            excludes += listOf(
-                "/META-INF/{AL2.0,LGPL2.1}",
-                "/META-INF/LICENSE*",
-                "/META-INF/NOTICE*",
-                "DebugProbesKt.bin"
-            )
+            excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
     }
 }
@@ -98,14 +98,11 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.9.4")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
 
-    val composeBom = platform("androidx.compose:compose-bom:2026.12.00")
-    implementation(composeBom)
+    implementation(platform("androidx.compose:compose-bom:2026.12.00"))
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-graphics")
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.compose.foundation:foundation")
     implementation("androidx.compose.animation:animation")
     implementation("androidx.compose.material3:material3:1.5.0")
-
-    debugImplementation("androidx.compose.ui:ui-tooling")
 }

@@ -2,85 +2,66 @@ package com.lumi.ai.data
 
 import java.util.UUID
 
-enum class LumiModel(
-    val displayName: String,
-    val subtitleBn: String,
-    val apiModelId: String
-) {
-    FAST(
-        displayName = "Lumi Fast",
-        subtitleBn = "দ্রুত ও হালকা উত্তর",
-        apiModelId = "gemini-2.5-flash"
-    ),
-    DEEP(
-        displayName = "Lumi Deep",
-        subtitleBn = "গভীর বিশ্লেষণ ও কোডিং",
-        apiModelId = "gemini-2.5-pro"
-    )
-}
-
 enum class MessageRole {
     USER,
     ASSISTANT
 }
 
-enum class FeedbackState {
+enum class MessageFeedback {
     NONE,
     LIKED,
     DISLIKED
 }
 
-enum class LumiPalette(
+enum class LumiModelMode(
     val displayName: String,
-    val displayNameBn: String,
-    val previewColorHex: Long
+    val subtitle: String,
+    val geminiModelId: String
 ) {
-    MATCHA("Matcha", "মাচা সবুজ", 0xFF3E6A1C),
-    SOLAR_AMBER("Solar Amber", "সোলার অ্যাম্বার", 0xFF7D5800),
-    ROYAL_INDIGO("Royal Indigo", "রয়্যাল ইন্ডিগো", 0xFF3E52B8),
-    DEEP_TEAL("Deep Teal", "ডিপ টিল", 0xFF006A6A),
-    CORAL("Coral", "কোরাল", 0xFFB33849)
+    FAST(
+        displayName = "Lumi Fast",
+        subtitle = "Instant replies & everyday tasks",
+        geminiModelId = "gemini-2.5-flash"
+    ),
+    DEEP(
+        displayName = "Lumi Deep",
+        subtitle = "Thoughtful reasoning & detailed answers",
+        geminiModelId = "gemini-2.5-pro"
+    )
+}
+
+enum class LumiPalette(
+    val label: String,
+    val previewHex: Long
+) {
+    MATCHA("Matcha", 0xFF2E6B3E),
+    SOLAR_AMBER("Solar Amber", 0xFF9C5D00),
+    ROYAL_INDIGO("Royal Indigo", 0xFF3E4EB8),
+    DEEP_TEAL("Deep Teal", 0xFF006A6A),
+    CORAL("Coral", 0xFFBA453B)
 }
 
 data class ChatMessage(
     val id: String = UUID.randomUUID().toString(),
     val role: MessageRole,
     val content: String,
-    val timestamp: Long = System.currentTimeMillis(),
-    val model: LumiModel = LumiModel.FAST,
-    val feedback: FeedbackState = FeedbackState.NONE,
+    val timestampMillis: Long = System.currentTimeMillis(),
     val isStreaming: Boolean = false,
     val isError: Boolean = false,
-    val isOfflineReply: Boolean = false
+    val feedback: MessageFeedback = MessageFeedback.NONE,
+    val modelLabel: String = ""
 )
 
 data class ChatSession(
     val id: String = UUID.randomUUID().toString(),
-    val title: String = "নতুন কথোপকথন",
-    val updatedAt: Long = System.currentTimeMillis(),
+    val title: String = "New Chat",
+    val createdAtMillis: Long = System.currentTimeMillis(),
+    val updatedAtMillis: Long = System.currentTimeMillis(),
     val messages: List<ChatMessage> = emptyList()
 )
 
-data class PromptSuggestion(
-    val id: String,
+data class SuggestionPrompt(
     val title: String,
     val subtitle: String,
     val prompt: String
 )
-
-data class AppSettings(
-    val palette: LumiPalette = LumiPalette.MATCHA,
-    val darkMode: Boolean = false,
-    val reducedMotion: Boolean = false,
-    val selectedModel: LumiModel = LumiModel.FAST,
-    val apiKey: String = ""
-)
-
-sealed class ApiResult {
-    data class Success(val text: String) : ApiResult()
-    data class Failure(
-        val code: Int?,
-        val userMessage: String,
-        val isOffline: Boolean = false
-    ) : ApiResult()
-}

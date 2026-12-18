@@ -1,320 +1,309 @@
 package com.lumi.ai.ui.theme
 
-import android.app.Activity
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.unit.dp
-import androidx.core.view.WindowCompat
 import com.lumi.ai.data.LumiPalette
 
-// 5 Sunlit Pastel-Tonal Light & paired Dark palettes (ZERO brown/coffee tones)
+// ── Neutral Light Tokens (No brown/coffee tones) ──────────────────────────────
+private val LightBg = Color(0xFFFAFBF8)
+private val LightSurface = Color(0xFFFAFBF8)
+private val LightSurfaceLow = Color(0xFFF3F6F1)
+private val LightSurfaceCont = Color(0xFFECF0EA)
+private val LightSurfaceHigh = Color(0xFFE5EAE2)
+private val LightSurfaceHighest = Color(0xFFDDE3DA)
+private val LightOnSurface = Color(0xFF171D1A)
+private val LightOnSurfaceVar = Color(0xFF434E48)
+private val LightOutline = Color(0xFF717D76)
+private val LightOutlineVar = Color(0xFFC4CEC7)
 
-private val MatchaLight = lightColorScheme(
-    primary = Color(0xFF3E6A1C),
-    onPrimary = Color(0xFFFFFFFF),
-    primaryContainer = Color(0xFFC5F09A),
-    onPrimaryContainer = Color(0xFF102003),
-    secondary = Color(0xFF55624A),
-    onSecondary = Color(0xFFFFFFFF),
-    secondaryContainer = Color(0xFFD9E7C9),
-    onSecondaryContainer = Color(0xFF141E0C),
-    tertiary = Color(0xFF2E6A67),
-    onTertiary = Color(0xFFFFFFFF),
-    tertiaryContainer = Color(0xFFB3ECE9),
-    onTertiaryContainer = Color(0xFF00201E),
-    background = Color(0xFFF6FBF0),
-    onBackground = Color(0xFF181D15),
-    surface = Color(0xFFF6FBF0),
-    onSurface = Color(0xFF181D15),
-    surfaceVariant = Color(0xFFE0E8D7),
-    onSurfaceVariant = Color(0xFF43493E),
-    surfaceContainerLowest = Color(0xFFFFFFFF),
-    surfaceContainerLow = Color(0xFFF0F6E9),
-    surfaceContainer = Color(0xFFE9F0E1),
-    surfaceContainerHigh = Color(0xFFE3EAD9),
-    surfaceContainerHighest = Color(0xFFDCE4D2),
-    outline = Color(0xFF737A6C),
-    outlineVariant = Color(0xFFC3CBBB),
-    error = Color(0xFFBA1A1A),
-    onError = Color(0xFFFFFFFF),
-    errorContainer = Color(0xFFFFDAD6),
-    onErrorContainer = Color(0xFF410002)
-)
+// ── Neutral Dark Tokens ───────────────────────────────────────────────────────
+private val DarkBg = Color(0xFF101412)
+private val DarkSurface = Color(0xFF101412)
+private val DarkSurfaceLow = Color(0xFF171C19)
+private val DarkSurfaceCont = Color(0xFF1D231F)
+private val DarkSurfaceHigh = Color(0xFF262D28)
+private val DarkSurfaceHighest = Color(0xFF303833)
+private val DarkOnSurface = Color(0xFFE3EAE4)
+private val DarkOnSurfaceVar = Color(0xFFB5C0B8)
+private val DarkOutline = Color(0xFF7E8A82)
+private val DarkOutlineVar = Color(0xFF3E4842)
 
-private val MatchaDark = darkColorScheme(
-    primary = Color(0xFFA9D380),
-    onPrimary = Color(0xFF1A3700),
-    primaryContainer = Color(0xFF2A5006),
-    onPrimaryContainer = Color(0xFFC5F09A),
-    secondary = Color(0xFFBDCBAD),
-    onSecondary = Color(0xFF283420),
-    secondaryContainer = Color(0xFF3E4A34),
-    onSecondaryContainer = Color(0xFFD9E7C9),
-    tertiary = Color(0xFF97D0CD),
-    onTertiary = Color(0xFF003735),
-    tertiaryContainer = Color(0xFF11504D),
-    onTertiaryContainer = Color(0xFFB3ECE9),
-    background = Color(0xFF10150D),
-    onBackground = Color(0xFFE1E5DA),
-    surface = Color(0xFF10150D),
-    onSurface = Color(0xFFE1E5DA),
-    surfaceVariant = Color(0xFF43493E),
-    onSurfaceVariant = Color(0xFFC3CBBB),
-    surfaceContainerLowest = Color(0xFF0B0F08),
-    surfaceContainerLow = Color(0xFF181D15),
-    surfaceContainer = Color(0xFF1C2218),
-    surfaceContainerHigh = Color(0xFF262C22),
-    surfaceContainerHighest = Color(0xFF31382C),
-    outline = Color(0xFF8D9485),
-    outlineVariant = Color(0xFF43493E)
-)
+private fun buildLightScheme(palette: LumiPalette): ColorScheme = when (palette) {
+    LumiPalette.MATCHA -> lightColorScheme(
+        primary = Color(0xFF2E6B3E),
+        onPrimary = Color(0xFFFFFFFF),
+        primaryContainer = Color(0xFFD3EED7),
+        onPrimaryContainer = Color(0xFF0A2E14),
+        secondary = Color(0xFF4C6353),
+        onSecondary = Color(0xFFFFFFFF),
+        secondaryContainer = Color(0xFFCEE9D4),
+        onSecondaryContainer = Color(0xFF0D2014),
+        tertiary = Color(0xFF2F6570),
+        onTertiary = Color(0xFFFFFFFF),
+        tertiaryContainer = Color(0xFFC5EBF3),
+        onTertiaryContainer = Color(0xFF032026),
+        background = LightBg,
+        onBackground = LightOnSurface,
+        surface = LightSurface,
+        onSurface = LightOnSurface,
+        surfaceVariant = LightSurfaceHigh,
+        onSurfaceVariant = LightOnSurfaceVar,
+        surfaceContainerLowest = Color(0xFFFFFFFF),
+        surfaceContainerLow = LightSurfaceLow,
+        surfaceContainer = LightSurfaceCont,
+        surfaceContainerHigh = LightSurfaceHigh,
+        surfaceContainerHighest = LightSurfaceHighest,
+        outline = LightOutline,
+        outlineVariant = LightOutlineVar,
+        error = Color(0xFFB3261E),
+        onError = Color(0xFFFFFFFF)
+    )
 
-private val SolarAmberLight = lightColorScheme(
-    primary = Color(0xFF7D5800),
-    onPrimary = Color(0xFFFFFFFF),
-    primaryContainer = Color(0xFFFFE08D),
-    onPrimaryContainer = Color(0xFF261900),
-    secondary = Color(0xFF675E40),
-    onSecondary = Color(0xFFFFFFFF),
-    secondaryContainer = Color(0xFFEEE2BC),
-    onSecondaryContainer = Color(0xFF211B05),
-    tertiary = Color(0xFF3C675A),
-    onTertiary = Color(0xFFFFFFFF),
-    tertiaryContainer = Color(0xFFBFECDD),
-    onTertiaryContainer = Color(0xFF002119),
-    background = Color(0xFFFFFBF2),
-    onBackground = Color(0xFF1E1C16),
-    surface = Color(0xFFFFFBF2),
-    onSurface = Color(0xFF1E1C16),
-    surfaceVariant = Color(0xFFEEE4CC),
-    onSurfaceVariant = Color(0xFF4B4739),
-    surfaceContainerLowest = Color(0xFFFFFFFF),
-    surfaceContainerLow = Color(0xFFFBF5E7),
-    surfaceContainer = Color(0xFFF5EEDE),
-    surfaceContainerHigh = Color(0xFFEEE7D5),
-    surfaceContainerHighest = Color(0xFFE8E0CB),
-    outline = Color(0xFF7C7768),
-    outlineVariant = Color(0xFFCEC7B4)
-)
+    LumiPalette.SOLAR_AMBER -> lightColorScheme(
+        primary = Color(0xFF9C5D00),
+        onPrimary = Color(0xFFFFFFFF),
+        primaryContainer = Color(0xFFFFE4B5),
+        onPrimaryContainer = Color(0xFF331B00),
+        secondary = Color(0xFF6A5E3E),
+        onSecondary = Color(0xFFFFFFFF),
+        secondaryContainer = Color(0xFFF3E4BA),
+        onSecondaryContainer = Color(0xFF231B05),
+        tertiary = Color(0xFF2B6B5F),
+        onTertiary = Color(0xFFFFFFFF),
+        tertiaryContainer = Color(0xFFC5F0E5),
+        onTertiaryContainer = Color(0xFF00211B),
+        background = Color(0xFFFFFBF4),
+        onBackground = Color(0xFF1E1B16),
+        surface = Color(0xFFFFFBF4),
+        onSurface = Color(0xFF1E1B16),
+        surfaceVariant = Color(0xFFECE6DA),
+        onSurfaceVariant = Color(0xFF4F483B),
+        surfaceContainerLowest = Color(0xFFFFFFFF),
+        surfaceContainerLow = Color(0xFFF9F4EA),
+        surfaceContainer = Color(0xFFF3EDE1),
+        surfaceContainerHigh = Color(0xFFECE6DA),
+        surfaceContainerHighest = Color(0xFFE5DFD2),
+        outline = Color(0xFF807767),
+        outlineVariant = Color(0xFFD2CBBF),
+        error = Color(0xFFB3261E),
+        onError = Color(0xFFFFFFFF)
+    )
 
-private val SolarAmberDark = darkColorScheme(
-    primary = Color(0xFFF6C244),
-    onPrimary = Color(0xFF412D00),
-    primaryContainer = Color(0xFF5D4200),
-    onPrimaryContainer = Color(0xFFFFE08D),
-    secondary = Color(0xFFD2C6A1),
-    onSecondary = Color(0xFF373016),
-    secondaryContainer = Color(0xFF4E462B),
-    onSecondaryContainer = Color(0xFFEEE2BC),
-    tertiary = Color(0xFFA3D0C1),
-    onTertiary = Color(0xFF0A372D),
-    tertiaryContainer = Color(0xFF244F43),
-    onTertiaryContainer = Color(0xFFBFECDD),
-    background = Color(0xFF15130E),
-    onBackground = Color(0xFFE8E2D6),
-    surface = Color(0xFF15130E),
-    onSurface = Color(0xFFE8E2D6),
-    surfaceVariant = Color(0xFF4B4739),
-    onSurfaceVariant = Color(0xFFCEC7B4),
-    surfaceContainerLowest = Color(0xFF100E09),
-    surfaceContainerLow = Color(0xFF1D1B15),
-    surfaceContainer = Color(0xFF211F19),
-    surfaceContainerHigh = Color(0xFF2C2923),
-    surfaceContainerHighest = Color(0xFF37342D),
-    outline = Color(0xFF97907F),
-    outlineVariant = Color(0xFF4B4739)
-)
+    LumiPalette.ROYAL_INDIGO -> lightColorScheme(
+        primary = Color(0xFF3E4EB8),
+        onPrimary = Color(0xFFFFFFFF),
+        primaryContainer = Color(0xFFDCE1FF),
+        onPrimaryContainer = Color(0xFF081457),
+        secondary = Color(0xFF565D78),
+        onSecondary = Color(0xFFFFFFFF),
+        secondaryContainer = Color(0xFFDBE1FF),
+        onSecondaryContainer = Color(0xFF131932),
+        tertiary = Color(0xFF6D4F8E),
+        onTertiary = Color(0xFFFFFFFF),
+        tertiaryContainer = Color(0xFFEFDBFF),
+        onTertiaryContainer = Color(0xFF270B46),
+        background = Color(0xFFFAF9FF),
+        onBackground = Color(0xFF1A1B24),
+        surface = Color(0xFFFAF9FF),
+        onSurface = Color(0xFF1A1B24),
+        surfaceVariant = Color(0xFFE5E6F2),
+        onSurfaceVariant = Color(0xFF47495A),
+        surfaceContainerLowest = Color(0xFFFFFFFF),
+        surfaceContainerLow = Color(0xFFF3F3FC),
+        surfaceContainer = Color(0xFFECEDF8),
+        surfaceContainerHigh = Color(0xFFE5E6F2),
+        surfaceContainerHighest = Color(0xFFDDE0EE),
+        outline = Color(0xFF76788A),
+        outlineVariant = Color(0xFFC6C8D9),
+        error = Color(0xFFB3261E),
+        onError = Color(0xFFFFFFFF)
+    )
 
-private val RoyalIndigoLight = lightColorScheme(
-    primary = Color(0xFF3E52B8),
-    onPrimary = Color(0xFFFFFFFF),
-    primaryContainer = Color(0xFFDDE1FF),
-    onPrimaryContainer = Color(0xFF001453),
-    secondary = Color(0xFF575D7A),
-    onSecondary = Color(0xFFFFFFFF),
-    secondaryContainer = Color(0xFFDCE1FF),
-    onSecondaryContainer = Color(0xFF141B33),
-    tertiary = Color(0xFF6B4E8A),
-    onTertiary = Color(0xFFFFFFFF),
-    tertiaryContainer = Color(0xFFEFDBFF),
-    onTertiaryContainer = Color(0xFF250B42),
-    background = Color(0xFFF9F9FF),
-    onBackground = Color(0xFF1A1B22),
-    surface = Color(0xFFF9F9FF),
-    onSurface = Color(0xFF1A1B22),
-    surfaceVariant = Color(0xFFE2E4F1),
-    onSurfaceVariant = Color(0xFF454652),
-    surfaceContainerLowest = Color(0xFFFFFFFF),
-    surfaceContainerLow = Color(0xFFF2F3FC),
-    surfaceContainer = Color(0xFFECEDF7),
-    surfaceContainerHigh = Color(0xFFE6E7F2),
-    surfaceContainerHighest = Color(0xFFE0E2EC),
-    outline = Color(0xFF757684),
-    outlineVariant = Color(0xFFC5C6D4)
-)
+    LumiPalette.DEEP_TEAL -> lightColorScheme(
+        primary = Color(0xFF006A6A),
+        onPrimary = Color(0xFFFFFFFF),
+        primaryContainer = Color(0xFFBFEFEF),
+        onPrimaryContainer = Color(0xFF002020),
+        secondary = Color(0xFF486464),
+        onSecondary = Color(0xFFFFFFFF),
+        secondaryContainer = Color(0xFFCCE8E8),
+        onSecondaryContainer = Color(0xFF042020),
+        tertiary = Color(0xFF3E5F82),
+        onTertiary = Color(0xFFFFFFFF),
+        tertiaryContainer = Color(0xFFD1E5FF),
+        onTertiaryContainer = Color(0xFF001C36),
+        background = Color(0xFFF6FCFC),
+        onBackground = Color(0xFF161D1D),
+        surface = Color(0xFFF6FCFC),
+        onSurface = Color(0xFF161D1D),
+        surfaceVariant = Color(0xFFDFECEC),
+        onSurfaceVariant = Color(0xFF3F4C4C),
+        surfaceContainerLowest = Color(0xFFFFFFFF),
+        surfaceContainerLow = Color(0xFFEFF7F7),
+        surfaceContainer = Color(0xFFE7F1F1),
+        surfaceContainerHigh = Color(0xFFDFECEC),
+        surfaceContainerHighest = Color(0xFFD7E5E5),
+        outline = Color(0xFF6E7D7D),
+        outlineVariant = Color(0xFFBFCFCF),
+        error = Color(0xFFB3261E),
+        onError = Color(0xFFFFFFFF)
+    )
 
-private val RoyalIndigoDark = darkColorScheme(
-    primary = Color(0xFFB7C4FF),
-    onPrimary = Color(0xFF002387),
-    primaryContainer = Color(0xFF22379E),
-    onPrimaryContainer = Color(0xFFDDE1FF),
-    secondary = Color(0xFFC0C5E6),
-    onSecondary = Color(0xFF293049),
-    secondaryContainer = Color(0xFF3F4661),
-    onSecondaryContainer = Color(0xFFDCE1FF),
-    tertiary = Color(0xFFD7B7FA),
-    onTertiary = Color(0xFF3B1E58),
-    tertiaryContainer = Color(0xFF533670),
-    onTertiaryContainer = Color(0xFFEFDBFF),
-    background = Color(0xFF11131A),
-    onBackground = Color(0xFFE2E2EC),
-    surface = Color(0xFF11131A),
-    onSurface = Color(0xFFE2E2EC),
-    surfaceVariant = Color(0xFF454652),
-    onSurfaceVariant = Color(0xFFC5C6D4),
-    surfaceContainerLowest = Color(0xFF0C0E14),
-    surfaceContainerLow = Color(0xFF191B23),
-    surfaceContainer = Color(0xFF1D1F28),
-    surfaceContainerHigh = Color(0xFF282A33),
-    surfaceContainerHighest = Color(0xFF33353E),
-    outline = Color(0xFF8F909E),
-    outlineVariant = Color(0xFF454652)
-)
+    LumiPalette.CORAL -> lightColorScheme(
+        primary = Color(0xFFBA453B),
+        onPrimary = Color(0xFFFFFFFF),
+        primaryContainer = Color(0xFFFFDAD4),
+        onPrimaryContainer = Color(0xFF410502),
+        secondary = Color(0xFF725753),
+        onSecondary = Color(0xFFFFFFFF),
+        secondaryContainer = Color(0xFFFEDBD5),
+        onSecondaryContainer = Color(0xFF291613),
+        tertiary = Color(0xFF49647A),
+        onTertiary = Color(0xFFFFFFFF),
+        tertiaryContainer = Color(0xFFCFE6FA),
+        onTertiaryContainer = Color(0xFF051F33),
+        background = Color(0xFFFFF8F7),
+        onBackground = Color(0xFF211A19),
+        surface = Color(0xFFFFF8F7),
+        onSurface = Color(0xFF211A19),
+        surfaceVariant = Color(0xFFF2E2DF),
+        onSurfaceVariant = Color(0xFF534442),
+        surfaceContainerLowest = Color(0xFFFFFFFF),
+        surfaceContainerLow = Color(0xFFFCF2F0),
+        surfaceContainer = Color(0xFFF7E9E6),
+        surfaceContainerHigh = Color(0xFFF2E2DF),
+        surfaceContainerHighest = Color(0xFFEBDBD8),
+        outline = Color(0xFF857370),
+        outlineVariant = Color(0xFFD7C2BE),
+        error = Color(0xFFB3261E),
+        onError = Color(0xFFFFFFFF)
+    )
+}
 
-private val DeepTealLight = lightColorScheme(
-    primary = Color(0xFF006A6A),
-    onPrimary = Color(0xFFFFFFFF),
-    primaryContainer = Color(0xFF9CF1F0),
-    onPrimaryContainer = Color(0xFF002020),
-    secondary = Color(0xFF4A6363),
-    onSecondary = Color(0xFFFFFFFF),
-    secondaryContainer = Color(0xFFCCE8E7),
-    onSecondaryContainer = Color(0xFF051F1F),
-    tertiary = Color(0xFF43617E),
-    onTertiary = Color(0xFFFFFFFF),
-    tertiaryContainer = Color(0xFFCDE5FF),
-    onTertiaryContainer = Color(0xFF001D33),
-    background = Color(0xFFF4FBFB),
-    onBackground = Color(0xFF161D1D),
-    surface = Color(0xFFF4FBFB),
-    onSurface = Color(0xFF161D1D),
-    surfaceVariant = Color(0xFFDBE6E5),
-    onSurfaceVariant = Color(0xFF3F4949),
-    surfaceContainerLowest = Color(0xFFFFFFFF),
-    surfaceContainerLow = Color(0xFFEEF6F6),
-    surfaceContainer = Color(0xFFE8F1F0),
-    surfaceContainerHigh = Color(0xFFE2ECEB),
-    surfaceContainerHighest = Color(0xFFDCE6E5),
-    outline = Color(0xFF6F7979),
-    outlineVariant = Color(0xFFBEC9C8)
-)
+private fun buildDarkScheme(palette: LumiPalette): ColorScheme = when (palette) {
+    LumiPalette.MATCHA -> darkColorScheme(
+        primary = Color(0xFF96D6A2),
+        onPrimary = Color(0xFF003915),
+        primaryContainer = Color(0xFF175229),
+        onPrimaryContainer = Color(0xFFD3EED7),
+        secondary = Color(0xFFB2CCB8),
+        onSecondary = Color(0xFF1E3526),
+        secondaryContainer = Color(0xFF354C3C),
+        onSecondaryContainer = Color(0xFFCEE9D4),
+        background = DarkBg,
+        onBackground = DarkOnSurface,
+        surface = DarkSurface,
+        onSurface = DarkOnSurface,
+        surfaceVariant = DarkSurfaceHigh,
+        onSurfaceVariant = DarkOnSurfaceVar,
+        surfaceContainerLowest = Color(0xFF0B0E0C),
+        surfaceContainerLow = DarkSurfaceLow,
+        surfaceContainer = DarkSurfaceCont,
+        surfaceContainerHigh = DarkSurfaceHigh,
+        surfaceContainerHighest = DarkSurfaceHighest,
+        outline = DarkOutline,
+        outlineVariant = DarkOutlineVar
+    )
 
-private val DeepTealDark = darkColorScheme(
-    primary = Color(0xFF80D5D4),
-    onPrimary = Color(0xFF003737),
-    primaryContainer = Color(0xFF004F4F),
-    onPrimaryContainer = Color(0xFF9CF1F0),
-    secondary = Color(0xFFB0CCCB),
-    onSecondary = Color(0xFF1B3534),
-    secondaryContainer = Color(0xFF324B4B),
-    onSecondaryContainer = Color(0xFFCCE8E7),
-    tertiary = Color(0xFFABC9EA),
-    onTertiary = Color(0xFF11324D),
-    tertiaryContainer = Color(0xFF2B4965),
-    onTertiaryContainer = Color(0xFFCDE5FF),
-    background = Color(0xFF0E1515),
-    onBackground = Color(0xFFDDE4E3),
-    surface = Color(0xFF0E1515),
-    onSurface = Color(0xFFDDE4E3),
-    surfaceVariant = Color(0xFF3F4949),
-    onSurfaceVariant = Color(0xFFBEC9C8),
-    surfaceContainerLowest = Color(0xFF090F0F),
-    surfaceContainerLow = Color(0xFF161D1D),
-    surfaceContainer = Color(0xFF1A2121),
-    surfaceContainerHigh = Color(0xFF252B2B),
-    surfaceContainerHighest = Color(0xFF303636),
-    outline = Color(0xFF899392),
-    outlineVariant = Color(0xFF3F4949)
-)
+    LumiPalette.SOLAR_AMBER -> darkColorScheme(
+        primary = Color(0xFFFFBA5C),
+        onPrimary = Color(0xFF4F2B00),
+        primaryContainer = Color(0xFF754300),
+        onPrimaryContainer = Color(0xFFFFE4B5),
+        secondary = Color(0xFFD5C69D),
+        onSecondary = Color(0xFF393014),
+        secondaryContainer = Color(0xFF514628),
+        onSecondaryContainer = Color(0xFFF3E4BA),
+        background = Color(0xFF15130E),
+        onBackground = Color(0xFFEBE4D8),
+        surface = Color(0xFF15130E),
+        onSurface = Color(0xFFEBE4D8),
+        surfaceVariant = Color(0xFF2D281F),
+        onSurfaceVariant = Color(0xFFC2B9A8),
+        surfaceContainerLowest = Color(0xFF0F0D09),
+        surfaceContainerLow = Color(0xFF1C1913),
+        surfaceContainer = Color(0xFF231F18),
+        surfaceContainerHigh = Color(0xFF2D281F),
+        surfaceContainerHighest = Color(0xFF383228),
+        outline = Color(0xFF8E8575),
+        outlineVariant = Color(0xFF4A4336)
+    )
 
-private val CoralLight = lightColorScheme(
-    primary = Color(0xFFB33849),
-    onPrimary = Color(0xFFFFFFFF),
-    primaryContainer = Color(0xFFFFD9DC),
-    onPrimaryContainer = Color(0xFF400010),
-    secondary = Color(0xFF74565A),
-    onSecondary = Color(0xFFFFFFFF),
-    secondaryContainer = Color(0xFFFFD9DC),
-    onSecondaryContainer = Color(0xFF2B1518),
-    tertiary = Color(0xFF4F5D8E),
-    onTertiary = Color(0xFFFFFFFF),
-    tertiaryContainer = Color(0xFFDDE1FF),
-    onTertiaryContainer = Color(0xFF091A47),
-    background = Color(0xFFFFF8F8),
-    onBackground = Color(0xFF211A1B),
-    surface = Color(0xFFFFF8F8),
-    onSurface = Color(0xFF211A1B),
-    surfaceVariant = Color(0xFFF3DDDF),
-    onSurfaceVariant = Color(0xFF514345),
-    surfaceContainerLowest = Color(0xFFFFFFFF),
-    surfaceContainerLow = Color(0xFFFDF1F2),
-    surfaceContainer = Color(0xFFF7EBEC),
-    surfaceContainerHigh = Color(0xFFF1E5E6),
-    surfaceContainerHighest = Color(0xFFEBDFE0),
-    outline = Color(0xFF837375),
-    outlineVariant = Color(0xFFD6C2C4)
-)
+    LumiPalette.ROYAL_INDIGO -> darkColorScheme(
+        primary = Color(0xFFB7C4FF),
+        onPrimary = Color(0xFF142478),
+        primaryContainer = Color(0xFF293898),
+        onPrimaryContainer = Color(0xFFDCE1FF),
+        secondary = Color(0xFFC1C6DF),
+        onSecondary = Color(0xFF292F47),
+        secondaryContainer = Color(0xFF3F455E),
+        onSecondaryContainer = Color(0xFFDBE1FF),
+        background = Color(0xFF11131C),
+        onBackground = Color(0xFFE4E6F2),
+        surface = Color(0xFF11131C),
+        onSurface = Color(0xFFE4E6F2),
+        surfaceVariant = Color(0xFF262A38),
+        onSurfaceVariant = Color(0xFFB7BBD0),
+        surfaceContainerLowest = Color(0xFF0C0D15),
+        surfaceContainerLow = Color(0xFF181A24),
+        surfaceContainer = Color(0xFF1E212D),
+        surfaceContainerHigh = Color(0xFF262A38),
+        surfaceContainerHighest = Color(0xFF313545),
+        outline = Color(0xFF808599),
+        outlineVariant = Color(0xFF3F4457)
+    )
 
-private val CoralDark = darkColorScheme(
-    primary = Color(0xFFFFB2BB),
-    onPrimary = Color(0xFF66041D),
-    primaryContainer = Color(0xFF8F1F33),
-    onPrimaryContainer = Color(0xFFFFD9DC),
-    secondary = Color(0xFFE3BEC1),
-    onSecondary = Color(0xFF42292D),
-    secondaryContainer = Color(0xFF5A3F43),
-    onSecondaryContainer = Color(0xFFFFD9DC),
-    tertiary = Color(0xFFB7C4FA),
-    onTertiary = Color(0xFF202E5C),
-    tertiaryContainer = Color(0xFF374574),
-    onTertiaryContainer = Color(0xFFDDE1FF),
-    background = Color(0xFF181213),
-    onBackground = Color(0xFFECDFE0),
-    surface = Color(0xFF181213),
-    onSurface = Color(0xFFECDFE0),
-    surfaceVariant = Color(0xFF514345),
-    onSurfaceVariant = Color(0xFFD6C2C4),
-    surfaceContainerLowest = Color(0xFF120C0D),
-    surfaceContainerLow = Color(0xFF211A1B),
-    surfaceContainer = Color(0xFF251E1F),
-    surfaceContainerHigh = Color(0xFF302829),
-    surfaceContainerHighest = Color(0xFF3B3334),
-    outline = Color(0xFF9F8C8F),
-    outlineVariant = Color(0xFF514345)
-)
+    LumiPalette.DEEP_TEAL -> darkColorScheme(
+        primary = Color(0xFF82D5D5),
+        onPrimary = Color(0xFF003737),
+        primaryContainer = Color(0xFF004F4F),
+        onPrimaryContainer = Color(0xFFBFEFEF),
+        secondary = Color(0xFFB0CCCC),
+        onSecondary = Color(0xFF1B3535),
+        secondaryContainer = Color(0xFF314B4B),
+        onSecondaryContainer = Color(0xFFCCE8E8),
+        background = Color(0xFF0E1414),
+        onBackground = Color(0xFFDCE6E6),
+        surface = Color(0xFF0E1414),
+        onSurface = Color(0xFFDCE6E6),
+        surfaceVariant = Color(0xFF232D2D),
+        onSurfaceVariant = Color(0xFFB0BFBF),
+        surfaceContainerLowest = Color(0xFF090F0F),
+        surfaceContainerLow = Color(0xFF151C1C),
+        surfaceContainer = Color(0xFF1B2323),
+        surfaceContainerHigh = Color(0xFF232D2D),
+        surfaceContainerHighest = Color(0xFF2D3838),
+        outline = Color(0xFF7A8989),
+        outlineVariant = Color(0xFF3B4848)
+    )
 
-private val LumiShapes = Shapes(
-    extraSmall = RoundedCornerShape(8.dp),
-    small = RoundedCornerShape(12.dp),
-    medium = RoundedCornerShape(16.dp),
-    large = RoundedCornerShape(24.dp),
-    extraLarge = RoundedCornerShape(28.dp)
-)
-
-fun colorSchemeFor(palette: LumiPalette, darkTheme: Boolean): ColorScheme = when (palette) {
-    LumiPalette.MATCHA -> if (darkTheme) MatchaDark else MatchaLight
-    LumiPalette.SOLAR_AMBER -> if (darkTheme) SolarAmberDark else SolarAmberLight
-    LumiPalette.ROYAL_INDIGO -> if (darkTheme) RoyalIndigoDark else RoyalIndigoLight
-    LumiPalette.DEEP_TEAL -> if (darkTheme) DeepTealDark else DeepTealLight
-    LumiPalette.CORAL -> if (darkTheme) CoralDark else CoralLight
+    LumiPalette.CORAL -> darkColorScheme(
+        primary = Color(0xFFFFB4A8),
+        onPrimary = Color(0xFF64150E),
+        primaryContainer = Color(0xFF932D24),
+        onPrimaryContainer = Color(0xFFFFDAD4),
+        secondary = Color(0xFFE3BEB8),
+        onSecondary = Color(0xFF422A26),
+        secondaryContainer = Color(0xFF5A3F3B),
+        onSecondaryContainer = Color(0xFFFEDBD5),
+        background = Color(0xFF181110),
+        onBackground = Color(0xFFEDE0DD),
+        surface = Color(0xFF181110),
+        onSurface = Color(0xFFEDE0DD),
+        surfaceVariant = Color(0xFF302523),
+        onSurfaceVariant = Color(0xFFCBB8B4),
+        surfaceContainerLowest = Color(0xFF120C0B),
+        surfaceContainerLow = Color(0xFF201817),
+        surfaceContainer = Color(0xFF271E1D),
+        surfaceContainerHigh = Color(0xFF302523),
+        surfaceContainerHighest = Color(0xFF3B2F2D),
+        outline = Color(0xFF93817E),
+        outlineVariant = Color(0xFF4F403E)
+    )
 }
 
 @Composable
@@ -323,22 +312,11 @@ fun LumiTheme(
     darkTheme: Boolean = false,
     content: @Composable () -> Unit
 ) {
-    val scheme = colorSchemeFor(palette, darkTheme)
-    val view = LocalView.current
-    if (!view.isInEditMode) {
-        SideEffect {
-            val window = (view.context as? Activity)?.window ?: return@SideEffect
-            WindowCompat.getInsetsController(window, view).apply {
-                isAppearanceLightStatusBars = !darkTheme
-                isAppearanceLightNavigationBars = !darkTheme
-            }
-        }
-    }
+    val scheme = if (darkTheme) buildDarkScheme(palette) else buildLightScheme(palette)
 
     MaterialTheme(
         colorScheme = scheme,
         typography = LumiTypography,
-        shapes = LumiShapes,
         content = content
     )
 }

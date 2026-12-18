@@ -1,178 +1,137 @@
 package com.lumi.ai.data
 
+import java.util.Locale
+
 object SmartReplyEngine {
 
-    fun generate(prompt: String, model: LumiModel): String {
+    private fun isBengali(text: String): Boolean =
+        text.any { it in '\u0980'..'\u09FF' }
+
+    fun generate(prompt: String, modelMode: LumiModelMode): String {
         val clean = prompt.trim()
-        val lower = clean.lowercase()
-        val isBengali = clean.any { it in '\u0980'..'\u09FF' }
-        return if (isBengali) {
-            generateBengaliReply(clean, lower, model)
+        val lower = clean.lowercase(Locale.ROOT)
+        return if (isBengali(clean)) {
+            generateBengali(clean, lower, modelMode)
         } else {
-            generateEnglishReply(clean, lower, model)
+            generateEnglish(clean, lower, modelMode)
         }
     }
 
-    private fun generateBengaliReply(raw: String, lower: String, model: LumiModel): String {
+    private fun generateBengali(prompt: String, lower: String, mode: LumiModelMode): String {
         return when {
-            containsAny(lower, "হ্যালো", "হাই", "সালাম", "কেমন আছ", "সুপ্রভাত", "hello", "hi") -> """
-### হ্যালো! আমি Lumi AI
+            lower.contains("হ্যালো") || lower.contains("হাই") || lower.contains("সালাম") || lower.contains("নমস্কার") -> """
+                # স্বাগতম! আমি লুমি (Lumi AI)
 
-আমি এখন **অফলাইন স্মার্ট মোডে** (${model.displayName}) চালু আছি। আপনি আমাকে নিচের যেকোনো বিষয়ে সাহায্য চাইতে পারেন:
+                আপনাকে কীভাবে সাহায্য করতে পারি? আমি অফলাইন মোডেও দ্রুত উত্তর দিতে পারি, আর **Settings** থেকে আপনার Gemini API কী যোগ করলে সরাসরি লাইভ উত্তর পাবেন।
 
-- **পড়াশোনা ও HSC প্রস্তুতি** — পদার্থবিজ্ঞান, গণিত বা রসায়নের ধারণা
-- **কোডিং ও Android** — Kotlin, Jetpack Compose ও Material 3 Expressive
-- **লেখালেখি ও অনুবাদ** — ইমেইল, পোস্ট, সারাংশ বা ইংরেজি থেকে বাংলা অনুবাদ
-- **প্ল্যানিং** — রুটিন, স্টাডি প্ল্যান বা কাজের তালিকা
-
-আজ কোন বিষয়টি নিয়ে কাজ শুরু করব?
+                - লেখালেখি ও সারসংক্ষেপ তৈরি
+                - কোডিং ও সমস্যা সমাধান
+                - দিনের পরিকল্পনা ও আইডিয়া
             """.trimIndent()
 
-            containsAny(lower, "কোড", "kotlin", "compose", "android", "প্রোগ্রাম", "bug", "অ্যাপ") -> """
-### Kotlin + Jetpack Compose টিপস
+            lower.contains("কবিতা") || lower.contains("ছন্দ") -> """
+                ### আলোর ছোঁয়া
 
-একটি ক্লিন ও স্টেটফুল Material 3 বাটন কম্পোজেবল উদাহরণ নিচে দেওয়া হলো:
+                ভোরের আকাশে নরম আলো,
+                মেঘের ফাঁকে হাসে সকালো।
+                একটু আশা, একটু স্বপ্ন,
+                মনের ভেতর জাগে নতুন ছন্দ।
 
-```kotlin
-@Composable
-fun LumiActionButton(
-    label: String,
-    onClick: () -> Unit
-) {
-    Button(
-        onClick = onClick,
-        shape = CircleShape
-    ) {
-        Text(text = label)
-    }
-}
-```
-
-**মূল বিষয়:**
-1. UI লেয়ারে সরাসরি নেটওয়ার্ক কল না করে `ViewModel` ও `StateFlow` ব্যবহার করুন।
-2. অ্যানিমেশনে `spring()` ব্যবহার করুন যাতে স্ক্রল ও ট্যাপ স্বাভাবিক মনে হয়।
-3. `48.dp` মিনিমাম টাচ টার্গেট বজায় রাখুন।
+                চাইলে আপনার পছন্দের বিষয় বলুন, আমি সেই অনুযায়ী আরও সুন্দর একটি কবিতা লিখে দেব।
             """.trimIndent()
 
-            containsAny(lower, "রুটিন", "প্ল্যান", "পড়া", "hsc", "পদার্থ", "গণিত", "পরীক্ষা") -> """
-### কার্যকর স্টাডি প্ল্যান (৩ ঘণ্টার ব্লক)
+            lower.contains("কোড") || lower.contains("kotlin") || lower.contains("compose") -> """
+                ### Jetpack Compose ছোট উদাহরণ
 
-একটি ফোকাসড সেশন সাজানোর সহজ কাঠামো:
-
-1. **প্রথম ৫০ মিনিট (কনসেপ্ট):** কঠিন অধ্যায় বা ফর্মুলা বুঝে সংক্ষিপ্ত নোট তৈরি করুন।
-2. **১০ মিনিট বিরতি:** স্ক্রিন থেকে চোখ সরিয়ে পানি পান করুন ও হালকা হাঁটুন।
-3. **দ্বিতীয় ৫০ মিনিট (সমস্যা সমাধান):** অন্তত ৮–১০টি সৃজনশীল বা MCQ প্রশ্ন সমাধান করুন।
-4. **১০ মিনিট বিরতি:** মাথা হালকা রাখুন।
-5. **শেষ ৬০ মিনিট (রিভিশন):** যে ভুলগুলো হয়েছে সেগুলো আলাদা করে আবার দেখে নিন।
-
-আপনি কোন বিষয় বা অধ্যায় নিয়ে পড়ছেন সেটা বললে আমি আরও নির্দিষ্টভাবে সাজিয়ে দেবো।
-            """.trimIndent()
-
-            containsAny(lower, "ইমেইল", "চিঠি", "ড্রাফট", "লিখে দাও", "অনুবাদ") -> """
-### সংক্ষিপ্ত ইমেইল ড্রাফট
-
-**বিষয়:** অনুরোধ / তথ্য জানানো প্রসঙ্গে
-
-প্রিয় [প্রাপকের নাম],
-
-আশা করি ভালো আছেন। আমি আপনাকে জানাতে চাই যে [মূল বিষয়টি এখানে সংক্ষেপে লিখুন]। এ বিষয়ে আপনার সুবিধামতো মতামত বা আপডেট পেলে উপকৃত হবো।
-
-ধন্যবাদান্তে,
-[আপনার নাম]
-
-আপনি যদি প্রাপক ও মূল উদ্দেশ্যটি একটু বিস্তারিত লেখেন, আমি সরাসরি চূড়ান্ত খসড়া তৈরি করে দেবো।
-            """.trimIndent()
-
-            else -> {
-                val depthNote = if (model == LumiModel.DEEP) {
-                    "আপনি **Lumi Deep** নির্বাচন করায় আমি উত্তরটি ধাপে ধাপে বিশ্লেষণ করে দিচ্ছি।"
-                } else {
-                    "**Lumi Fast** মোডে আপনার জন্য একটি সংক্ষিপ্ত ও কার্যকর রূপরেখা দিচ্ছি।"
+                ```kotlin
+                @Composable
+                fun GreetingCard(name: String) {
+                    Surface(shape = RoundedCornerShape(20.dp)) {
+                        Text(
+                            text = "স্বাগতম, ${'$'}name!",
+                            modifier = Modifier.padding(16.dp)
+                        )
+                    }
                 }
-                """
-### আপনার প্রশ্ন: "$raw"
+                ```
 
-$depthNote
+                আপনি চাইলে নির্দিষ্ট কোনো ফাংশন বা UI লেআউটের কথা লিখুন।
+            """.trimIndent()
 
-- **মূল ধারণা:** প্রশ্নটিকে ছোট ছোট অংশে ভাগ করে সমাধান করলে কাজটি অনেক সহজ হয়।
-- **পরবর্তী ধাপ:** আপনার লক্ষ্য, সময়সীমা বা নির্দিষ্ট উদাহরণ উল্লেখ করলে উত্তরটি আরও সুনির্দিষ্ট করা যাবে।
-- **লাইভ এআই মোড:** রিয়েল-টাইম ও গভীর উত্তরের জন্য **Settings → Gemini API Key** যোগ করে নিতে পারেন।
-                """.trimIndent()
-            }
+            lower.contains("পরিকল্পনা") || lower.contains("রুটিন") || lower.contains("প্ল্যান") -> """
+                ### আজকের ভারসাম্যপূর্ণ পরিকল্পনা
+
+                1. **সকাল (ফোকাস):** সবচেয়ে গুরুত্বপূর্ণ ১টি কাজ আগে শেষ করুন।
+                2. **দুপুর (বিরতি ও পুনরাবৃত্তি):** ছোট কাজ ও মেসেজগুলো গুছিয়ে নিন।
+                3. **সন্ধ্যা (পর্যালোচনা):** পরের দিনের জন্য ৩টি লক্ষ্য লিখে রাখুন।
+
+                *টিপস:* ${mode.displayName} মোডে প্রতিটি কাজের সময়সীমা আরও নিখুঁত করতে চাইলে আপনার সময়সূচি লিখুন।
+            """.trimIndent()
+
+            else -> """
+                **আপনার প্রশ্ন:** $prompt
+
+                এই মুহূর্তে আপনি **অফলাইন স্মার্ট মোডে** (${mode.displayName}) আছেন। নিচে একটি সংক্ষিপ্ত কাঠামো দেওয়া হলো:
+
+                - **মূল ভাবনা:** বিষয়টি ছোট ছোট ধাপে ভাগ করে কাজ করলে দ্রুত ফল পাওয়া যায়।
+                - **পরবর্তী পদক্ষেপ:** লাইভ ও গভীর উত্তরের জন্য **Settings → Gemini API Key** যুক্ত করুন।
+            """.trimIndent()
         }
     }
 
-    private fun generateEnglishReply(raw: String, lower: String, model: LumiModel): String {
+    private fun generateEnglish(prompt: String, lower: String, mode: LumiModelMode): String {
         return when {
-            containsAny(lower, "hello", "hi", "hey", "good morning", "good evening") -> """
-### Hello! I'm Lumi AI
+            lower.contains("hello") || lower.contains("hi") || lower.contains("hey") -> """
+                # Hello! I'm Lumi AI
 
-I'm running in **Offline Smart Mode** (${model.displayName}). Here is what I can help you with right away:
-
-- **Coding & Android** — Kotlin, Jetpack Compose, coroutines, and R8 optimization
-- **Writing & Editing** — Emails, outlines, summaries, and Bengali/English drafts
-- **Study & Planning** — Focused study blocks, checklists, and concept breakdowns
-
-Add a Gemini API Key in **Settings** anytime to switch to live cloud replies.
+                I'm ready to help with writing, coding, planning, or quick answers. Add a **Gemini API Key** in **Settings** for live cloud responses, or keep chatting right here in offline smart mode.
             """.trimIndent()
 
-            containsAny(lower, "kotlin", "compose", "android", "code", "bug", "gradle") -> """
-### Clean Jetpack Compose Pattern
+            lower.contains("kotlin") || lower.contains("compose") || lower.contains("code") -> """
+                ### Clean Compose Example
 
-Here is a minimal, state-hoisted button snippet:
-
-```kotlin
-@Composable
-fun LumiPrimaryPill(
-    text: String,
-    enabled: Boolean,
-    onClick: () -> Unit
-) {
-    Button(
-        onClick = onClick,
-        enabled = enabled,
-        shape = CircleShape
-    ) {
-        Text(text = text)
-    }
-}
-```
-
-**Checklist for smoother Compose UI:**
-1. Keep state immutable inside a `StateFlow` in your `ViewModel`.
-2. Use `LazyColumn` with stable `key = { it.id }` parameters.
-3. Respect `48.dp` minimum touch targets and reduced-motion preferences.
-            """.trimIndent()
-
-            containsAny(lower, "plan", "routine", "study", "schedule", "productivity") -> """
-### Focused 3-Hour Deep Work Block
-
-1. **First 50 min (Core work):** Tackle the highest-friction task with notifications muted.
-2. **10 min break:** Step away from the screen and hydrate.
-3. **Second 50 min (Practice):** Apply the concept through active recall or implementation.
-4. **10 min break:** Light stretch.
-5. **Final 60 min (Review):** Summarize key takeaways and list tomorrow's first step.
-            """.trimIndent()
-
-            else -> {
-                val modeLine = if (model == LumiModel.DEEP) {
-                    "Here is a structured breakdown using **Lumi Deep** (offline engine):"
-                } else {
-                    "Here is a crisp offline summary using **Lumi Fast**:"
+                ```kotlin
+                @Composable
+                fun LumiChip(label: String, onClick: () -> Unit) {
+                    FilledTonalButton(onClick = onClick) {
+                        Text(text = label)
+                    }
                 }
-                """
-### On "$raw"
+                ```
 
-$modeLine
+                Ask for a specific screen, state flow, or animation and I'll sketch it out cleanly.
+            """.trimIndent()
 
-- **Clarify the goal:** Define the exact outcome you want in one sentence.
-- **Break it down:** List the 2–3 smallest actionable steps you can finish today.
-- **Go live:** Add your Gemini API key in **Settings** for full cloud-powered reasoning.
-                """.trimIndent()
-            }
+            lower.contains("plan") || lower.contains("routine") || lower.contains("schedule") -> """
+                ### Focused Daily Plan
+
+                1. **Deep Block (90m):** Tackle your highest-leverage task first.
+                2. **Admin Window (30m):** Clear messages and quick follow-ups.
+                3. **Wrap-Up (10m):** Write down the top 3 priorities for tomorrow.
+
+                Running in **${mode.displayName}** offline mode — add your time window to tailor this further.
+            """.trimIndent()
+
+            lower.contains("summarize") || lower.contains("summary") -> """
+                ### Quick Summary Framework
+
+                - **Core point:** What changed or matters most?
+                - **Key details:** Keep only verifiable numbers and dates.
+                - **Next action:** State one concrete follow-up.
+
+                Paste the text you'd like condensed (or connect a Gemini API key in **Settings** for long documents).
+            """.trimIndent()
+
+            else -> """
+                **You asked:** $prompt
+
+                I'm currently answering in **${mode.displayName}** offline mode. Here's a crisp starting point:
+
+                - Break the problem into a single testable step first.
+                - Keep notes concise and review results before expanding.
+
+                *Tip:* Add your **Gemini API Key** inside **Settings** for real-time answers powered by Gemini.
+            """.trimIndent()
         }
     }
-
-    private fun containsAny(text: String, vararg keywords: String): Boolean =
-        keywords.any { text.contains(it) }
 }

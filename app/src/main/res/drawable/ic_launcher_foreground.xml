@@ -4,12 +4,10 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Primary 4-point Lumi sparkle -->
     <path
-        android:fillColor="#3A6218"
-        android:pathData="M54,26 C55.6,41.5 62.5,48.4 78,50 C62.5,51.6 55.6,58.5 54,74 C52.4,58.5 45.5,51.6 30,50 C45.5,48.4 52.4,41.5 54,26 Z" />
-    <!-- Secondary accent sparkle -->
+        android:fillColor="#2E6B3E"
+        android:pathData="M54,24 C56.5,43.5 64.5,51.5 84,54 C64.5,56.5 56.5,64.5 54,84 C51.5,64.5 43.5,56.5 24,54 C43.5,51.5 51.5,43.5 54,24 Z" />
     <path
-        android:fillColor="#5F8D34"
-        android:pathData="M71,28 C71.5,33 74,35.5 79,36 C74,36.5 71.5,39 71,44 C70.5,39 68,36.5 63,36 C68,35.5 70.5,33 71,28 Z" />
+        android:fillColor="#7CC28B"
+        android:pathData="M73,31 C74,36.5 76.5,39 82,40 C76.5,41 74,43.5 73,49 C72,43.5 69.5,41 64,40 C69.5,39 72,36.5 73,31 Z" />
 </vector>

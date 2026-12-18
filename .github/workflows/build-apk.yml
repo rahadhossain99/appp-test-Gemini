@@ -2,62 +2,68 @@ name: Build Lumi AI Release APK
 
 on:
   push:
-    branches: [ "main", "master" ]
+    branches: [ main, master ]
   pull_request:
-    branches: [ "main", "master" ]
+    branches: [ main, master ]
   workflow_dispatch:
 
 jobs:
-  build-release:
+  build-release-apk:
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Remove stale LumiChatScreen.kt if present
+        run: |
+          if [ -f "app/src/main/java/com/lumi/ai/ui/screens/LumiChatScreen.kt" ]; then
+            echo "Removing stale LumiChatScreen.kt"
+            rm -f "app/src/main/java/com/lumi/ai/ui/screens/LumiChatScreen.kt"
+          fi
+          find app/src -name "LumiChatScreen.kt" -delete || true
+
       - name: Set up JDK 17 (Temurin)
         uses: actions/setup-java@v4
         with:
-          distribution: "temurin"
+          distribution: temurin
           java-version: "17"
 
-      - name: Set up Android SDK (API 37.0 + Build Tools 36.0.0)
-        uses: android-actions/setup-android@v3
-        with:
-          packages: "platforms;android-37.0 build-tools;36.0.0"
-
-      - name: Ensure android-37 alias exists for AGP
+      - name: Install Android SDK 37.0 & Build Tools 36.0.0
         run: |
-          if [ -d "$ANDROID_SDK_ROOT/platforms/android-37.0" ] && [ ! -e "$ANDROID_SDK_ROOT/platforms/android-37" ]; then
-            ln -sfn "$ANDROID_SDK_ROOT/platforms/android-37.0" "$ANDROID_SDK_ROOT/platforms/android-37"
-          fi
-          ls -la "$ANDROID_SDK_ROOT/platforms/"
+          export ANDROID_SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME}}"
+          echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT" >> "$GITHUB_ENV"
+          SDKMANAGER="$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
+          "$SDKMANAGER" "platforms;android-37.0" "build-tools;36.0.0"
+          ln -sfn "$ANDROID_SDK_ROOT/platforms/android-37.0" "$ANDROID_SDK_ROOT/platforms/android-37"
+          ls -la "$ANDROID_SDK_ROOT/platforms"
 
-      - name: Set up Gradle 9.6.0
+      - name: Setup Gradle 9.6.0
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "9.6.0"
 
-      - name: Prepare Release Signing Keystore
+      - name: Prepare Release Keystore (Secrets or Auto-Generated RSA 2048)
         env:
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-          SECRET_STORE_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+          SECRET_KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          SECRET_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           SECRET_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          SECRET_KEY_PASS: ${{ secrets.KEY_PASSWORD }}
+          SECRET_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          KEYSTORE_FILE="$RUNNER_TEMP/lumi-release.jks"
-          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$SECRET_STORE_PASS" ] && [ -n "$SECRET_KEY_ALIAS" ] && [ -n "$SECRET_KEY_PASS" ]; then
-            echo "$KEYSTORE_BASE64" | base64 -d > "$KEYSTORE_FILE"
+          KEYSTORE_FILE="$RUNNER_TEMP/lumi-release.keystore"
+          if [ -n "$SECRET_KEYSTORE_BASE64" ] && [ -n "$SECRET_KEYSTORE_PASSWORD" ] && [ -n "$SECRET_KEY_ALIAS" ]; then
+            echo "$SECRET_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_FILE"
             echo "KEYSTORE_PATH=$KEYSTORE_FILE" >> "$GITHUB_ENV"
-            echo "KEYSTORE_PASSWORD=$SECRET_STORE_PASS" >> "$GITHUB_ENV"
+            echo "KEYSTORE_PASSWORD=$SECRET_KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
             echo "KEY_ALIAS=$SECRET_KEY_ALIAS" >> "$GITHUB_ENV"
-            echo "KEY_PASSWORD=$SECRET_KEY_PASS" >> "$GITHUB_ENV"
+            echo "KEY_PASSWORD=${SECRET_KEY_PASSWORD:-$SECRET_KEYSTORE_PASSWORD}" >> "$GITHUB_ENV"
             echo "Using repository signing secrets."
           else
-            FALLBACK_PASS="lumi-ai-release-key-2026"
+            FALLBACK_PASS="LumiAIRelease2026!"
             keytool -genkeypair -v \
               -keystore "$KEYSTORE_FILE" \
-              -alias "lumiai" \
+              -alias "lumi_release" \
               -keyalg RSA \
               -keysize 2048 \
               -validity 10000 \
@@ -66,42 +72,34 @@ jobs:
               -dname "CN=Lumi AI, OU=Mobile, O=Lumi, L=Dhaka, S=Dhaka, C=BD"
             echo "KEYSTORE_PATH=$KEYSTORE_FILE" >> "$GITHUB_ENV"
             echo "KEYSTORE_PASSWORD=$FALLBACK_PASS" >> "$GITHUB_ENV"
-            echo "KEY_ALIAS=lumiai" >> "$GITHUB_ENV"
+            echo "KEY_ALIAS=lumi_release" >> "$GITHUB_ENV"
             echo "KEY_PASSWORD=$FALLBACK_PASS" >> "$GITHUB_ENV"
-            echo "Generated temporary RSA 2048 fallback keystore."
+            echo "Generated temporary RSA 2048 release keystore."
           fi
 
-      - name: Build Universal Release APK (R8 Minified)
-        shell: bash
+      - name: Build Signed Release APK
         run: |
           set -o pipefail
-          if ! gradle assembleRelease --no-daemon --stacktrace 2>&1 | tee /tmp/build.log; then
-            echo "========== TOP BUILD ERRORS =========="
-            grep -n -C 4 -E "FAILURE:|What went wrong:|Execution failed for task|> Task .* FAILED|^e: " /tmp/build.log | head -n 120 || true
-            echo "======================================"
-            exit 1
-          fi
+          gradle assembleRelease --stacktrace --no-daemon 2>&1 | tee "$RUNNER_TEMP/gradle_build.log"
 
-      - name: Verify APK Signature (V1/V2/V3)
+      - name: Print concise error summary on failure
+        if: failure()
+        run: |
+          echo "=== BUILD ERROR SUMMARY ==="
+          grep -E "(^e: |FAILURE:|BUILD FAILED|What went wrong:|Caused by:|Execution failed)" "$RUNNER_TEMP/gradle_build.log" | tail -n 80 || true
+
+      - name: Verify APK Signature Dynamically with apksigner
         run: |
           APK_PATH="app/build/outputs/apk/release/app-release.apk"
-          if [ ! -f "$APK_PATH" ]; then
-            echo "ERROR: Release APK not found at $APK_PATH"
-            ls -la app/build/outputs/apk/release/ || true
-            exit 1
-          fi
+          test -f "$APK_PATH"
           APKSIGNER="$(find "$ANDROID_SDK_ROOT/build-tools" -name apksigner | sort -V | tail -n 1)"
-          if [ -z "$APKSIGNER" ]; then
-            echo "ERROR: apksigner not found under $ANDROID_SDK_ROOT/build-tools"
-            exit 1
-          fi
-          "$APKSIGNER" verify --verbose "$APK_PATH"
+          echo "Using apksigner: $APKSIGNER"
+          "$APKSIGNER" verify --verbose --print-certs "$APK_PATH"
           ls -lh "$APK_PATH"
 
-      - name: Upload LumiAI-release-apk Artifact
+      - name: Upload LumiAI-release-apk artifact
         uses: actions/upload-artifact@v4
         with:
           name: LumiAI-release-apk
           path: app/build/outputs/apk/release/app-release.apk
-          if-no-files-found: error
           retention-days: 30

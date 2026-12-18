@@ -12,6 +12,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.rotate
@@ -22,83 +23,85 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 /**
- * Material 3 Expressive 7-shape morphing loading indicator:
- * smoothly interpolates polar radii across 7 organic geometric silhouettes
- * (circle, soft-burst, 4-leaf clover, diamond, rounded-square, pentagon, pill/arch).
+ * M3E-inspired 7-shape morphing indicator:
+ * smoothly interpolates polar radii between 7 expressive silhouettes
+ * (Circle, Soft Square, Clover, 5-Petal, Hexagon, Starburst, Scallop).
  */
 @Composable
-fun LumiMorphingIndicator(
+fun LumiMorphingLoadingIndicator(
     modifier: Modifier = Modifier,
     size: Dp = 28.dp,
     color: Color = MaterialTheme.colorScheme.primary,
-    reducedMotion: Boolean = false
+    reduceMotion: Boolean = false
 ) {
     val phase: Float
-    val rotationDeg: Float
-    if (reducedMotion) {
-        phase = 0f
-        rotationDeg = 0f
-    } else {
-        val transition = rememberInfiniteTransition(label = "m3e_morph_loader")
-        val animatedPhase by transition.animateFloat(
+    val rotation: Float
+
+    if (!reduceMotion) {
+        val transition = rememberInfiniteTransition(label = "m3e_morph")
+        val p by transition.animateFloat(
             initialValue = 0f,
-            targetValue = SHAPE_COUNT.toFloat(),
+            targetValue = 7f,
             animationSpec = infiniteRepeatable(
                 animation = tween(durationMillis = 4900, easing = LinearEasing),
                 repeatMode = RepeatMode.Restart
             ),
-            label = "phase"
+            label = "morph_phase"
         )
-        val animatedRotation by transition.animateFloat(
+        val r by transition.animateFloat(
             initialValue = 0f,
             targetValue = 360f,
             animationSpec = infiniteRepeatable(
-                animation = tween(durationMillis = 6400, easing = LinearEasing),
+                animation = tween(durationMillis = 7000, easing = LinearEasing),
                 repeatMode = RepeatMode.Restart
             ),
-            label = "rotation"
+            label = "morph_rotation"
         )
-        phase = animatedPhase
-        rotationDeg = animatedRotation
+        phase = p
+        rotation = r
+    } else {
+        phase = 0f
+        rotation = 0f
     }
 
     Canvas(modifier = modifier.size(size)) {
         val cx = this.size.width / 2f
         val cy = this.size.height / 2f
-        val baseR = minOf(cx, cy) * 0.84f
+        val baseRadius = minOf(cx, cy) * 0.78f
 
-        val idxA = phase.toInt() % SHAPE_COUNT
-        val idxB = (idxA + 1) % SHAPE_COUNT
-        val frac = phase - phase.toInt()
-        val smoothT = frac * frac * (3f - 2f * frac)
+        val shapeA = phase.toInt() % 7
+        val shapeB = (shapeA + 1) % 7
+        val t = phase - phase.toInt()
+        val smoothT = t * t * (3f - 2f * t)
 
-        val samples = 60
+        val steps = 64
         val path = Path()
-        for (i in 0 until samples) {
-            val theta = (2.0 * PI * i / samples).toFloat()
-            val rA = polarRadiusForShape(idxA, theta)
-            val rB = polarRadiusForShape(idxB, theta)
-            val r = baseR * (rA + (rB - rA) * smoothT)
-            val x = cx + r * cos(theta)
-            val y = cy + r * sin(theta)
+
+        for (i in 0..steps) {
+            val theta = (i.toDouble() / steps) * 2.0 * PI
+            val rA = shapeRadius(shapeA, theta)
+            val rB = shapeRadius(shapeB, theta)
+            val r = baseRadius * (rA + (rB - rA) * smoothT)
+            val x = cx + (r * cos(theta)).toFloat()
+            val y = cy + (r * sin(theta)).toFloat()
             if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
         }
         path.close()
 
-        rotate(degrees = rotationDeg, pivot = androidx.compose.ui.geometry.Offset(cx, cy)) {
+        rotate(degrees = rotation, pivot = Offset(cx, cy)) {
             drawPath(path = path, color = color)
         }
     }
 }
 
-private const val SHAPE_COUNT = 7
-
-private fun polarRadiusForShape(shapeIndex: Int, theta: Float): Float = when (shapeIndex) {
-    0 -> 0.90f // Circle
-    1 -> 0.78f + 0.16f * cos(6f * theta) // Soft burst
-    2 -> 0.74f + 0.22f * cos(4f * theta) // 4-leaf clover
-    3 -> 0.76f + 0.18f * cos(4f * (theta + (PI / 4f).toFloat())) // Rounded diamond
-    4 -> 0.82f + 0.11f * cos(4f * theta) // Squircle
-    5 -> 0.80f + 0.13f * cos(5f * theta) // Pentagon flower
-    else -> 0.80f + 0.16f * cos(2f * theta) // Pill / oval
+private fun shapeRadius(shapeIndex: Int, theta: Double): Float {
+    return when (shapeIndex) {
+        0 -> 0.92f
+        1 -> (0.86 + 0.12 * cos(4.0 * theta)).toFloat()
+        2 -> (0.78 + 0.22 * cos(4.0 * theta + PI)).toFloat()
+        3 -> (0.82 + 0.18 * cos(5.0 * theta)).toFloat()
+        4 -> (0.88 + 0.10 * cos(6.0 * theta)).toFloat()
+        5 -> (0.76 + 0.24 * cos(7.0 * theta)).toFloat()
+        else -> (0.84 + 0.14 * cos(8.0 * theta)).toFloat()
+    }
 }
