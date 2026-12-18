@@ -1,5 +1,6 @@
 package com.lumi.ai.data
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -50,6 +51,7 @@ object GeminiApiClient {
             val contextWindow = history
                 .filter { !it.isError && it.content.isNotBlank() }
                 .takeLast(12)
+                .dropWhile { it.role != MessageRole.USER }
 
             for (msg in contextWindow) {
                 val roleStr = if (msg.role == MessageRole.USER) "user" else "model"
@@ -137,11 +139,13 @@ object GeminiApiClient {
             } else {
                 GeminiResult.Success(finalReply)
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (_: java.net.UnknownHostException) {
             GeminiResult.Failure("No internet connection. Switched to offline reply.", isOffline = true)
         } catch (_: java.net.SocketTimeoutException) {
             GeminiResult.Failure("Request timed out. Switched to offline reply.", isOffline = true)
-        } catch (e: Throwable) {
+        } catch (e: Exception) {
             GeminiResult.Failure("Network error: ${e.message ?: "Unable to connect"}.", isOffline = true)
         } finally {
             connection?.disconnect()
